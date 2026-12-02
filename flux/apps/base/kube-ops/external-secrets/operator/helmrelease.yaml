@@ -31,8 +31,6 @@ spec:
       retries: 3
   values:
     installCRDs: true
-    bitwarden-sdk-server:
-      enabled: true
     certManager:
       enabled: true
       issuer:

@@ -20,11 +20,11 @@ This documents everything attempted, the issues hit, the decisions made, and the
 
 **Symptom:** `authentik-operator-server` CrashLoopBackOff — `password authentication failed for user "postgres"` against the CNPG `postgres-cluster`.
 
-**Root cause:** the live `postgres` role password had drifted from the `postgres-superuser` secret. CNPG only reconciles the superuser password when the secret's `resourceVersion` changes; ESO refreshes from Bitwarden with an unchanged value, so the drift never self-healed. The secret was also `Opaque` (CNPG expects `kubernetes.io/basic-auth`).
+**Root cause:** the live `postgres` role password had drifted from the `postgres-superuser` secret. CNPG only reconciles the superuser password when the secret's `resourceVersion` changes; ESO refreshes from 1Password with an unchanged value, so the drift never self-healed. The secret was also `Opaque` (CNPG expects `kubernetes.io/basic-auth`).
 
 **Immediate fix:** re-synced the role to the secret via `ALTER ROLE postgres WITH PASSWORD …` over the in-pod peer-auth socket.
 
-**Durable fix (decision: Path B — dedicated roles):** gave authentik and n8n their own **CNPG `managed.roles`** (`authentik`, `n8n`, non-superuser, login) with `passwordSecret` (basic-auth, `cnpg.io/reload: "true"`), continuously reconciled. Migrated DB ownership with a **scoped DO block** (deliberately NOT `REASSIGN OWNED BY postgres`, which would have reassigned *all* shared databases). Repointed app ExternalSecrets to new Bitwarden items. Apps now connect as their own roles; superuser drift can no longer take them down. Verified zero `postgres` connections from the apps.
+**Durable fix (decision: Path B — dedicated roles):** gave authentik and n8n their own **CNPG `managed.roles`** (`authentik`, `n8n`, non-superuser, login) with `passwordSecret` (basic-auth, `cnpg.io/reload: "true"`), continuously reconciled. Migrated DB ownership with a **scoped DO block** (deliberately NOT `REASSIGN OWNED BY postgres`, which would have reassigned *all* shared databases). Repointed app ExternalSecrets to new 1Password items. Apps now connect as their own roles; superuser drift can no longer take them down. Verified zero `postgres` connections from the apps.
 
 ---
 
@@ -48,7 +48,7 @@ Pursuing the goal (OpenClaw/NemoClaw on substrate), we cleared a chain of indepe
 |---|---|---|---|---|
 | 1 | substrate `ate-api` CrashLoop | Valkey bricked (see §2) | reset/reform valkey | runtime |
 | 2 | `ate-api` rejects controller token: `invalid bearer token: unexpected issuer` | Talos mints SA tokens with issuer `https://192.168.1.180:6443`; chart defaulted to `https://kubernetes.default.svc.cluster.local` | set `auth.jwt.issuer` in substrate HelmRelease values | GitOps config |
-| 3 | `kagent-agent-harness` rejected at admission | `AgentHarness` CRD (`runtime: substrate`) requires `runtime: substrate` set + exactly one of `gatewayToken`/`gatewayTokenSecretRef` (CEL) | added `runtime: substrate` + `gatewayTokenSecretRef` (self-issued bearer token via ESO/Bitwarden) | GitOps config |
+| 3 | `kagent-agent-harness` rejected at admission | `AgentHarness` CRD (`runtime: substrate`) requires `runtime: substrate` set + exactly one of `gatewayToken`/`gatewayTokenSecretRef` (CEL) | added `runtime: substrate` + `gatewayTokenSecretRef` (self-issued bearer token via ESO/1Password) | GitOps config |
 | 4 | worker Deployment ImagePullBackOff | operator `substrateWorkerPool.ateomImage` pinned to kagent version `v0.9.7` (doesn't exist); ateom-gvisor tracks the **substrate** version | set tag `v0.0.6` | GitOps config |
 | 5 | worker pods rejected by PodSecurity | `ateom-gvisor` needs privileged+hostPath; `kagent` ns enforced baseline | switched kagent ns to `namespace-privileged` (same as OpenShell used) | GitOps config |
 | 6 | gVisor sandbox create: `fork/exec /proc/self/exe: no space left on device` (even pause container, any memory size) | **Talos defaults `user.max_user_namespaces = 0`** — `clone(CLONE_NEWUSER)` returns ENOSPC; gVisor-in-pod needs user namespaces | Talos `machine.sysctls.user.max_user_namespaces = "65536"` (live `talosctl patch mc --mode=no-reboot`) | **Talos node config** |

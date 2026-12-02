@@ -125,14 +125,14 @@ No service mesh. Traffic enters via Cloudflare Tunnel → `ingress-gateway` (age
 - **ReferenceGrants**: `apps/base/ingress/referencegrants/` — one per target namespace allowing HTTPRoutes in `ingress` to reach backend Services
 - All Cloudflare Zero Trust routes must point to `http://192.168.1.201` (the ingress-gateway LoadBalancer IP)
 
-**Gating a web UI behind Authentik (oauth2-proxy pattern):** apps with no native login (kagent, agentdesktop) sit behind an `oauth2-proxy` Deployment in their own namespace (`apps/base/<namespace>/oauth2-proxy/`). The HTTPRoute's `backendRef` points at the `oauth2-proxy` Service (port `4180`), not the app's Service directly. `oauth2-proxy` authenticates against a **dedicated confidential-client** Authentik provider/application (`terraform/authentik/applications.tf`, slug convention `<app>-kubegit-com`) — if the app already has an Authentik application for something else (e.g. agentdesktop's CLI daemon uses a public/native client for device enrollment, slug `agentdesktop`, redirect `127.0.0.1:<port>`), that one can't be reused for oauth2-proxy; add a second, separate provider/application instead of repurposing it. Client id/secret/cookie-secret come from a dedicated Bitwarden-backed `ExternalSecret` (`<app>-oauth2-proxy`), read into Terraform via a `data.kubernetes_secret_v1` lookup so the Authentik provider's credentials match what oauth2-proxy actually uses.
+**Gating a web UI behind Authentik (oauth2-proxy pattern):** apps with no native login (kagent, agentdesktop) sit behind an `oauth2-proxy` Deployment in their own namespace (`apps/base/<namespace>/oauth2-proxy/`). The HTTPRoute's `backendRef` points at the `oauth2-proxy` Service (port `4180`), not the app's Service directly. `oauth2-proxy` authenticates against a **dedicated confidential-client** Authentik provider/application (`terraform/authentik/applications.tf`, slug convention `<app>-kubegit-com`) — if the app already has an Authentik application for something else (e.g. agentdesktop's CLI daemon uses a public/native client for device enrollment, slug `agentdesktop`, redirect `127.0.0.1:<port>`), that one can't be reused for oauth2-proxy; add a second, separate provider/application instead of repurposing it. Client id/secret/cookie-secret come from a dedicated 1Password-backed `ExternalSecret` (`<app>-oauth2-proxy`), read into Terraform via a `data.kubernetes_secret_v1` lookup so the Authentik provider's credentials match what oauth2-proxy actually uses.
 
 ## Secret Management
 
 Secrets are managed via **External Secrets Operator (ESO)** pulling from **1Password**. The 1Password Connect operator runs in the `1password` namespace.
 
 - `ExternalSecret` resources live in `apps/base/<app>/secrets/`
-- They reference a `ClusterSecretStore` (1Password) and map item fields to Kubernetes secret keys
+- They reference the `1password` `ClusterSecretStore` (Connect provider, vault `home-cluster`); `remoteRef.key` is the 1Password item title and `property` the field label
 - The secrets `ks.yaml` should have `dependsOn` set to the 1password/ESO Kustomization and `wait: true` so downstream app deployments only start after secrets are available
 
 ## External Services

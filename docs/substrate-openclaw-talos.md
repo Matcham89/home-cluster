@@ -176,7 +176,7 @@ snapshot/resume model, so it does **not** validate substrate + AgentHarness.
 
 - The harness retries the resume forever (status flaps `1`↔`4`). Stop the churn while iterating:
   `kubectl delete agentharness <name> -n kagent`.
-- Use `gatewayTokenSecretRef: {name: harness-gateway-token}` (key `token`, synced from Bitwarden via
+- Use `gatewayTokenSecretRef: {name: harness-gateway-token}` (key `token`, synced from 1Password via
   ESO) rather than an inline `gatewayToken` for real runs.
 - See also: `2026-06-15-substrate-kagent-talos-deployment-writeup.md` (full saga incl. the
   `user.max_user_namespaces=65536` Talos sysctl, JWT issuer, valkey fragility) and

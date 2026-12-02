@@ -12,7 +12,7 @@ Picture this: Your Flux Web UI is managing production workloads across multiple 
 
 **The solution?** A modern authentication stack that gives you:
 - ✅ **Single Sign-On** via OIDC (no shared passwords)
-- ✅ **Secrets managed externally** (Bitwarden + External Secrets Operator)
+- ✅ **Secrets managed externally** (1Password + External Secrets Operator)
 - ✅ **Cloud-native routing** with Gateway API instead of legacy Ingress
 - ✅ **Production-grade security** out of the box
 
@@ -31,7 +31,7 @@ Before we begin, make sure you have:
 - **A Gateway controller** (I'm using Istio, but Envoy Gateway or others work too)
 - **DNS configured** for your domain (e.g., `flux.example.com`)
 
-> **Not using Bitwarden?** You can adapt this guide for any secret backend that External Secrets supports (AWS Secrets Manager, HashiCorp Vault, etc.)
+> **Not using 1Password?** You can adapt this guide for any secret backend that External Secrets supports (AWS Secrets Manager, HashiCorp Vault, etc.)
 
 ---
 
@@ -52,7 +52,7 @@ Here's what we're building:
        ▼
 ┌─────────────────────┐      ┌──────────────────┐
 │  Flux Web UI        │◄─────┤  External Secret │
-│  (OAuth2 enabled)   │      │  (from Bitwarden)│
+│  (OAuth2 enabled)   │      │  (from 1Password)│
 └──────┬──────────────┘      └──────────────────┘
        │ 3. OAuth redirect
        ▼
@@ -104,17 +104,16 @@ You'll need three pieces of information:
 
 ---
 
-## Step 2: Store Credentials in Bitwarden + External Secrets
+## Step 2: Store Credentials in 1Password + External Secrets
 
-Hardcoding secrets in Git is the #1 GitOps anti-pattern. Instead, we'll use **External Secrets Operator** to pull credentials from Bitwarden at runtime.
+Hardcoding secrets in Git is the #1 GitOps anti-pattern. Instead, we'll use **External Secrets Operator** to pull credentials from 1Password at runtime.
 
-### 2.1 Add Secrets to Bitwarden
+### 2.1 Add Secrets to 1Password
 
-1. In Bitwarden (or your Secrets Manager instance), create two new secrets:
-   - `flux-web-client-id` → paste your Client ID
-   - `flux-web-client-secret` → paste your Client Secret
+1. In 1Password (or your vault), create two new secrets:
+   - one item `flux-web-client` with fields `client-id` and `client-secret`
 
-2. Note the secret UUIDs for each (you'll see them in the Bitwarden UI)
+2. Note the item title for each
 
 ### 2.2 Create the ExternalSecret Resource
 ```yaml
@@ -130,9 +129,9 @@ spec:
   # Refresh every hour in case credentials rotate
   refreshInterval: 1h
   
-  # Reference our Bitwarden SecretStore
+  # Reference our 1Password ClusterSecretStore
   secretStoreRef:
-    name: bitwarden-secretsmanager
+    name: 1password
     kind: ClusterSecretStore
   
   # The Kubernetes Secret that will be created
@@ -140,15 +139,17 @@ spec:
     name: flux-web-client
     creationPolicy: Owner
   
-  # Map Bitwarden secrets to K8s secret keys
+  # Map 1Password secrets to K8s secret keys
   data:
     - secretKey: client-id
       remoteRef:
-        key: "<your-bitwarden-client-id-uuid>"
+        key: flux-web-client
+        property: client-id
     
     - secretKey: client-secret
       remoteRef:
-        key: "<your-bitwarden-client-secret-uuid>"
+        key: flux-web-client
+        property: client-secret
 ```
 
 **Apply it:**
