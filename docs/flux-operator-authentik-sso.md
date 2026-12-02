@@ -1,6 +1,6 @@
 # How to Secure Flux Web UI with Authentik SSO and Kubernetes Gateway API
 
-**TL;DR:** Lock down your Flux dashboard with OAuth2/OIDC authentication using Authentik, External Secrets, and Gateway API. No more exposed management UIs in production.
+**TL;DR:** Lock down your Flux dashboard with OAuth2/OIDC authentication using Authentik, 1Password, and Gateway API. No more exposed management UIs in production.
 
 ---
 
@@ -12,7 +12,7 @@ Picture this: Your Flux Web UI is managing production workloads across multiple 
 
 **The solution?** A modern authentication stack that gives you:
 - ✅ **Single Sign-On** via OIDC (no shared passwords)
-- ✅ **Secrets managed externally** (Bitwarden + External Secrets Operator)
+- ✅ **Secrets managed externally** (1Password operator)
 - ✅ **Cloud-native routing** with Gateway API instead of legacy Ingress
 - ✅ **Production-grade security** out of the box
 
@@ -27,11 +27,11 @@ Before we begin, make sure you have:
 - **A Kubernetes cluster** (1.25+) with Gateway API CRDs installed
 - **Flux Operator** deployed ([installation guide](https://fluxcd.io/flux/installation/))
 - **Authentik** running (self-hosted or cloud) - [docs here](https://docs.goauthentik.io/)
-- **External Secrets Operator** installed ([quickstart](https://external-secrets.io/latest/introduction/getting-started/))
+- **1Password operator** installed ([docs](https://developer.1password.com/docs/k8s/operator/))
 - **A Gateway controller** (I'm using Istio, but Envoy Gateway or others work too)
 - **DNS configured** for your domain (e.g., `flux.example.com`)
 
-> **Not using Bitwarden?** You can adapt this guide for any secret backend that External Secrets supports (AWS Secrets Manager, HashiCorp Vault, etc.)
+> **Not using 1Password?** You can adapt this guide for any secret backend (External Secrets Operator supports AWS Secrets Manager, HashiCorp Vault, etc.)
 
 ---
 
@@ -52,7 +52,7 @@ Here's what we're building:
        ▼
 ┌─────────────────────┐      ┌──────────────────┐
 │  Flux Web UI        │◄─────┤  External Secret │
-│  (OAuth2 enabled)   │      │  (from Bitwarden)│
+│  (OAuth2 enabled)   │      │  (from 1Password)│
 └──────┬──────────────┘      └──────────────────┘
        │ 3. OAuth redirect
        ▼
@@ -104,56 +104,33 @@ You'll need three pieces of information:
 
 ---
 
-## Step 2: Store Credentials in Bitwarden + External Secrets
+## Step 2: Store Credentials in 1Password
 
-Hardcoding secrets in Git is the #1 GitOps anti-pattern. Instead, we'll use **External Secrets Operator** to pull credentials from Bitwarden at runtime.
+Hardcoding secrets in Git is the #1 GitOps anti-pattern. Instead, we'll use the **1Password operator** to sync credentials into the cluster at runtime.
 
-### 2.1 Add Secrets to Bitwarden
+### 2.1 Add Secrets to 1Password
 
-1. In Bitwarden (or your Secrets Manager instance), create two new secrets:
-   - `flux-web-client-id` → paste your Client ID
-   - `flux-web-client-secret` → paste your Client Secret
+1. In 1Password, create an item named `flux-web-client` in your cluster vault with two fields:
+   - `client-id` → paste your Client ID
+   - `client-secret` → paste your Client Secret
 
-2. Note the secret UUIDs for each (you'll see them in the Bitwarden UI)
+2. Note the vault and item names (they form the `itemPath`)
 
-### 2.2 Create the ExternalSecret Resource
+### 2.2 Create the OnePasswordItem Resource
 ```yaml
-apiVersion: external-secrets.io/v1beta1
-kind: ExternalSecret
+apiVersion: onepassword.com/v1
+kind: OnePasswordItem
 metadata:
+  # The Kubernetes Secret that will be created (same name as the item resource)
   name: flux-web-client
   namespace: flux-system
-  annotations:
-    # Optional: Document what this secret is for
-    description: "OAuth2 credentials for Flux Web UI authentication"
 spec:
-  # Refresh every hour in case credentials rotate
-  refreshInterval: 1h
-  
-  # Reference our Bitwarden SecretStore
-  secretStoreRef:
-    name: bitwarden-secretsmanager
-    kind: ClusterSecretStore
-  
-  # The Kubernetes Secret that will be created
-  target:
-    name: flux-web-client
-    creationPolicy: Owner
-  
-  # Map Bitwarden secrets to K8s secret keys
-  data:
-    - secretKey: client-id
-      remoteRef:
-        key: "<your-bitwarden-client-id-uuid>"
-    
-    - secretKey: client-secret
-      remoteRef:
-        key: "<your-bitwarden-client-secret-uuid>"
+  itemPath: "vaults/<your-vault-id>/items/flux-web-client"
 ```
 
 **Apply it:**
 ```bash
-kubectl apply -f flux-web-externalsecret.yaml
+kubectl apply -f flux-web-onepassworditem.yaml
 
 # Verify the secret was created
 kubectl get secret flux-web-client -n flux-system
@@ -217,7 +194,7 @@ spec:
       ingress:
         enabled: false
     
-    # Pull OAuth2 credentials from our ExternalSecret
+    # Pull OAuth2 credentials from our OnePasswordItem
     valuesFrom:
       - kind: Secret
         name: flux-web-client
@@ -300,7 +277,7 @@ Let's make sure everything is wired up correctly before we test in a browser.
 
 | Component | Command | Success Indicator |
 |-----------|---------|-------------------|
-| **ExternalSecret** | `kubectl get externalsecret flux-web-client -n flux-system` | `SecretSynced: True` |
+| **OnePasswordItem** | `kubectl get onepassworditem flux-web-client -n flux-system` | Secret `flux-web-client` exists |
 | **K8s Secret** | `kubectl get secret flux-web-client -n flux-system` | `Data: 2` (client-id, client-secret) |
 | **Flux Instance** | `kubectl get fluxinstance flux -n flux-system` | `Ready: True` |
 | **Web UI Pod** | `kubectl get pods -n flux-system \| grep web` | Pod running |
@@ -375,7 +352,7 @@ kubectl get svc flux-operator -n flux-system
 
 **Causes:**
 - ❌ Client secret mismatch
-- ❌ ExternalSecret not syncing properly
+- ❌ OnePasswordItem not syncing properly
 
 **Fix:**
 ```bash
@@ -478,7 +455,7 @@ Want to take this further?
 - [Flux Operator Documentation](https://fluxcd.io/flux/operator/)
 - [Authentik Provider Configuration](https://docs.goauthentik.io/docs/providers/oauth2/)
 - [Kubernetes Gateway API Spec](https://gateway-api.sigs.k8s.io/)
-- [External Secrets Operator](https://external-secrets.io/)
+- [1Password Kubernetes Operator](https://developer.1password.com/docs/k8s/operator/)
 
 ---
 

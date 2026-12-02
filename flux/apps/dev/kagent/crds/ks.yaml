@@ -8,9 +8,6 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  dependsOn:
-    - name: external-secrets-store
-      namespace: kube-ops
   interval: 1h
   path: ./flux/apps/base/kagent/crds
   sourceRef:
