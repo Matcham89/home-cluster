@@ -51,10 +51,12 @@ spec:
         valuesFrom:
           - kind: Secret
             name: flux-web-client
+            optional: true
             valuesKey: client-id
             targetPath: web.config.authentication.oauth2.clientID
           - kind: Secret
             name: flux-web-client
+            optional: true
             valuesKey: client-secret
             targetPath: web.config.authentication.oauth2.clientSecret
 ---
