@@ -89,3 +89,5 @@ This DRY approach centralizes namespace configuration - security policies, Istio
 ## Quick Start
 
 See [bootstrap/README.md](bootstrap/README.md) for installation instructions.
+
+Puck smoke test: this line was added by a sandboxed worker.
