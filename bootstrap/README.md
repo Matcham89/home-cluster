@@ -48,8 +48,7 @@ op item create --category="API Credential" \
 ### 1. Install Flux Operator (Minimal Bootstrap)
 
 ```bash
-helm install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
-  --version=0.38.1 \
+helm upgrade --install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
   --namespace flux-system \
   --create-namespace
 ```

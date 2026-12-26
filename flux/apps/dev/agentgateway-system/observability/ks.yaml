@@ -10,6 +10,8 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: agentgateway-operator
+    - name: kube-prometheus-stack
+      namespace: monitoring
   interval: 1h
   path: ./flux/apps/base/agentgateway-system/observability
   sourceRef:
