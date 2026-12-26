@@ -30,9 +30,12 @@ spec:
       strategy: rollback
       retries: 3
   values:
-    installCRDs: true
-    bitwarden-sdk-server:
+    serviceMonitor:
       enabled: true
+    installCRDs: true
+    # Keep the optional Bitwarden provider server off; Vault is the only backend.
+    bitwarden-sdk-server:
+      enabled: false
     certManager:
       enabled: true
       issuer:

@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: agentgateway-ai-traffic-dashboard
   namespace: monitoring
+  annotations:
+    grafana_folder: Applications
   labels:
     grafana_dashboard: "1"
 data:
@@ -34,7 +36,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Total AI requests proxied through agentgateway",
           "fieldConfig": {
@@ -82,7 +84,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" [$__range]))",
               "instant": true,
@@ -96,7 +98,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Total input tokens across all AI calls through the gateway",
           "fieldConfig": {
@@ -144,7 +146,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(sum_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" | unwrap gen_ai_usage_input_tokens [$__range]))",
               "instant": true,
@@ -158,7 +160,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Total output tokens across all AI calls through the gateway",
           "fieldConfig": {
@@ -206,7 +208,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(sum_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" | unwrap gen_ai_usage_output_tokens [$__range]))",
               "instant": true,
@@ -220,7 +222,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Average call duration across all AI calls (gateway-measured, includes upstream provider latency)",
           "fieldConfig": {
@@ -276,7 +278,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(sum_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" | unwrap duration(duration) [$__range])) / sum(count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" [$__range]))",
               "instant": true,
@@ -290,7 +292,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Which model actually served each call (gen_ai.response.model \u2014 the resolved model, not the alias requested)",
           "fieldConfig": {
@@ -340,7 +342,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum by (gen_ai_response_model) (count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" [$__range]))",
               "instant": true,
@@ -355,7 +357,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Which route handled each call \u2014 distinguishes callers sharing the gateway (e.g. a dedicated Hermes route vs. the shared kagent routes) even when source IPs are SNAT'd (externalTrafficPolicy: Cluster)",
           "fieldConfig": {
@@ -405,7 +407,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum by (route) (count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | gen_ai_response_model=~\"$model\" [$__range]))",
               "instant": true,
@@ -420,7 +422,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "HTTP status codes returned to callers \u2014 non-200 here means the gateway or upstream provider rejected the request",
           "fieldConfig": {
@@ -486,7 +488,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum by (http_status) (count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"protocol=llm\" | logfmt | route=~\"$route\" [$__range]))",
               "instant": true,
@@ -501,7 +503,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Raw recent AI-proxied requests \u2014 every field agentgateway logs per call (model, tokens, duration, route, status)",
           "fieldConfig": {
@@ -529,7 +531,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "{service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\"",
               "queryType": "range",
@@ -542,7 +544,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "In-cluster (kagent agents, calling via ClusterIP DNS \u2014 real pod IP in src.addr) vs out-of-cluster (Hermes or anything else hitting the external LoadBalancer IP \u2014 SNAT'd to the node's CNI gateway address, always ending in .1 within the pod CIDR). Verified against real traffic, not assumed.",
           "fieldConfig": {
@@ -592,7 +594,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" | src_addr!~\"10\\\\.244\\\\.[0-9]+\\\\.1:.*\" [$__range]))",
               "instant": true,
@@ -603,7 +605,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum(count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"gen_ai.request.model\" | logfmt | route=~\"$route\" | gen_ai_response_model=~\"$model\" | src_addr=~\"10\\\\.244\\\\.[0-9]+\\\\.1:.*\" [$__range]))",
               "instant": true,
@@ -618,7 +620,7 @@ data:
         {
           "datasource": {
             "type": "loki",
-            "uid": "P8E80F9AEF21F6940"
+            "uid": "loki"
           },
           "description": "Non-2xx requests by path — catches callers hitting endpoints agentgateway can't serve as AI completions (e.g. a client's own health-check/model-list probes like /props, /version, /api/tags sent with no JSON body, which fail request parsing). These never appear in the gen_ai.* panels above since they never reach model/token logging — this is the only place they're visible.",
           "fieldConfig": {
@@ -668,7 +670,7 @@ data:
             {
               "datasource": {
                 "type": "loki",
-                "uid": "P8E80F9AEF21F6940"
+                "uid": "loki"
               },
               "expr": "sum by (http_path, http_status, route) (count_over_time({service_name=\"agentgateway\", container=\"agentgateway\"} |= \"protocol=llm\" | logfmt | route=~\"$route\" | http_status!~\"2..\" [$__range]))",
               "instant": true,

@@ -5,4 +5,5 @@ kind: Kustomization
 resources:
   - ./default-deny-all.yaml
   - ./allow-dns.yaml
+  - ./allow-apiserver-egress.yaml
   - ./allow-prometheus-scrape.yaml

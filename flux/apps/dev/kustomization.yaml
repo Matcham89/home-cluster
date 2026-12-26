@@ -2,7 +2,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./1password
   - ./agentdesktop
   - ./agentflow-system
   - ./agentgateway-system
@@ -15,10 +14,10 @@ resources:
   # - ./kagent  # DISABLED: substrate 0.0.21 broken pod identity, needs cleanup
   - ./kube-ops
   - ./kube-system
+  - ./kyverno
   - ./longhorn-system
   - ./metrics-server
   - ./monitoring
-  - ./n8n
-  - ./qdrant
   - ./storage
   # - ./substrate  # DISABLED: incompatible with current cluster state
+  - ./vault

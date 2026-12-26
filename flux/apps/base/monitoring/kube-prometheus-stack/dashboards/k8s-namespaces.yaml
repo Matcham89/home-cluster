@@ -4,6 +4,8 @@ kind: ConfigMap
 metadata:
   name: k8s-namespaces-dashboard
   namespace: monitoring
+  annotations:
+    grafana_folder: Kubernetes
   labels:
     grafana_dashboard: "1"
 data:

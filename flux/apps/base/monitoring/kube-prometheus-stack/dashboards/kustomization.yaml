@@ -8,14 +8,10 @@ resources:
   - flux-logs.yaml
   - k8s-api-server.yaml
   - k8s-coredns.yaml
-  - k8s-dashboard.yaml
   - k8s-global.yaml
   - k8s-namespaces.yaml
   - k8s-nodes.yaml
   - k8s-pods.yaml
-  - kagent-traces.yaml
-  - kagent-llm-usage.yaml
   - postgres.yaml
-  - n8n.yaml
   - seaweedfs.yaml
 

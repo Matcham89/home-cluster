@@ -20,9 +20,6 @@ spec:
               kubernetes.io/metadata.name: agentdesktop
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: n8n
-        - namespaceSelector:
-            matchLabels:
               kubernetes.io/metadata.name: rundeck
         - namespaceSelector:
             matchLabels:
@@ -32,4 +29,11 @@ spec:
               kubernetes.io/metadata.name: cnpg-system
       ports:
         - port: 5432
+          protocol: TCP
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: cnpg-system
+      ports:
+        - port: 8000
           protocol: TCP

@@ -130,9 +130,9 @@ spec:
   # Refresh every hour in case credentials rotate
   refreshInterval: 1h
   
-  # Reference our Bitwarden SecretStore
+  # Reference the Vault-backed ClusterSecretStore
   secretStoreRef:
-    name: bitwarden-secretsmanager
+    name: vault
     kind: ClusterSecretStore
   
   # The Kubernetes Secret that will be created
@@ -140,15 +140,15 @@ spec:
     name: flux-web-client
     creationPolicy: Owner
   
-  # Map Bitwarden secrets to K8s secret keys
+  # Map Vault KV v2 secret paths to Kubernetes secret keys
   data:
     - secretKey: client-id
       remoteRef:
-        key: "<your-bitwarden-client-id-uuid>"
+        key: "<vault-kv-path-for-client-id>"
     
     - secretKey: client-secret
       remoteRef:
-        key: "<your-bitwarden-client-secret-uuid>"
+        key: "<vault-kv-path-for-client-secret>"
 ```
 
 **Apply it:**

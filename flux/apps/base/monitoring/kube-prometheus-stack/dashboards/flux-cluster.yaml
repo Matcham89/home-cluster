@@ -4,6 +4,8 @@ kind: ConfigMap
 metadata:
   name: flux-cluster-dashboard
   namespace: monitoring
+  annotations:
+    grafana_folder: Flux
   labels:
     grafana_dashboard: "1"
 data:

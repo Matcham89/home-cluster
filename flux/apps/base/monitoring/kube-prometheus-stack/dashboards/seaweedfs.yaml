@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: seaweedfs-dashboard
   namespace: monitoring
+  annotations:
+    grafana_folder: Applications
   labels:
     grafana_dashboard: "1"
 data:

@@ -26,6 +26,9 @@ spec:
     cleanupOnFail: true
     timeout: 10m
   values:
+    monitoring:
+      serviceMonitor:
+        enabled: true
     loki:
       auth_enabled: false
       commonConfig:

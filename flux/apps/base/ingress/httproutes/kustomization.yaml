@@ -8,4 +8,3 @@ resources:
   - ./grafana.yaml
   # - ./kagent.yaml  # DISABLED: substrate/kagent removed from cluster
   - ./longhorn.yaml
-  - ./n8n.yaml
