@@ -8,6 +8,9 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
+  dependsOn:
+    - name: external-secrets-operator
+      namespace: kube-ops
   interval: 1h
   path: ./flux/apps/base/monitoring/kube-prometheus-stack
   sourceRef:

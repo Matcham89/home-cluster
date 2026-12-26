@@ -8,6 +8,8 @@ spec:
   dependsOn:
     - name: gateway-api-crds
       namespace: agentgateway-system
+    - name: external-secrets-operator
+      namespace: kube-ops
   interval: 30m
   path: ./flux/apps/base/flux-system/flux-operator
   prune: true

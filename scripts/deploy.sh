@@ -31,7 +31,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 FLUX_OPERATOR_CHART="oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator"
-FLUX_OPERATOR_VERSION="0.38.1"
+FLUX_OPERATOR_VERSION="${FLUX_OPERATOR_VERSION:-}"
 FLUX_INSTANCE_MANIFEST="${REPO_ROOT}/flux/clusters/dev/flux-instance.yaml"
 
 VAULT_NAMESPACE="vault"
@@ -148,14 +148,16 @@ install_flux_operator() {
     return
   fi
 
-  if helm status flux-operator -n flux-system >/dev/null 2>&1; then
-    log "Flux Operator Helm release already exists in flux-system; skipping initial install."
-    return
+  local version_args=()
+  if [[ -n "${FLUX_OPERATOR_VERSION}" ]]; then
+    version_args=(--version="${FLUX_OPERATOR_VERSION}")
+    log "Installing/upgrading Flux Operator ${FLUX_OPERATOR_VERSION} into flux-system..."
+  else
+    log "Installing/upgrading latest Flux Operator into flux-system..."
   fi
 
-  log "Installing Flux Operator ${FLUX_OPERATOR_VERSION} into flux-system..."
-  run helm install flux-operator "${FLUX_OPERATOR_CHART}" \
-    --version="${FLUX_OPERATOR_VERSION}" \
+  run helm upgrade --install flux-operator "${FLUX_OPERATOR_CHART}" \
+    "${version_args[@]}" \
     --namespace flux-system \
     --create-namespace
 
