@@ -1,34 +1,47 @@
 # Flux Bootstrap (Talos Home Cluster)
 
-This runbook covers bootstrapping the Talos `home-cluster` with Flux CD and HashiCorp Vault.
+This runbook covers bootstrapping the Talos `home-cluster` with Flux CD, HashiCorp Vault, and the [1Password CLI (`op`)](https://developer.1password.com/docs/cli/) for the single initial bootstrap secret.
 
 ## Quick Start
 
-Use the automated bootstrap script:
+1. Connect your local `kubectl` context from `home-cluster-talos-config`:
 
-```bash
-./scripts/deploy.sh
-```
+   ```bash
+   cd ~/home-cluster-talos-config && ./cluster.sh connect
+   ```
 
-Once Vault is initialized and unsealed, provision the External Secrets Operator token and verify:
+2. Run the bootstrap script from this repo:
 
-```bash
-VAULT_TOKEN='<scoped-eso-token>' ./scripts/deploy.sh --skip-flux-operator
-```
+   ```bash
+   ./scripts/deploy.sh
+   ```
 
-Run `./scripts/deploy.sh --verify-only` at any time to check `ClusterSecretStore/vault`, `ExternalSecret`s, and Flux Kustomizations.
+`./scripts/deploy.sh` installs the Flux Operator, applies `flux/clusters/dev/flux-instance.yaml`, and automatically fetches the Vault ESO token from 1Password (`op://Talos-Admin/kubegit-vault-eso-token/token`) to provision `kube-ops/vault-token` in memory without touching disk.
+
+- Override the 1Password vault or item reference with `OP_VAULT=...` / `--op-vault` or `OP_VAULT_TOKEN_REF=...` / `--op-vault-token-ref`.
+- Pass `VAULT_TOKEN='<token>'` (or `--vault-token`) to bypass 1Password.
+- Run `./scripts/deploy.sh --verify-only` at any time to check `ClusterSecretStore/vault`, `ExternalSecret`s, and Flux Kustomizations.
 
 ## Secret Backend Contract
 
-HashiCorp Vault is the only external secret backend in this repository (Bitwarden and 1Password have been retired to `deprecated/`).
+HashiCorp Vault is the only in-cluster external secret backend (Bitwarden and the in-cluster 1Password Connect operator have been retired to `deprecated/`). The 1Password CLI (`op`) is only used out-of-band on your workstation during bootstrap — matching `home-cluster-talos-config/cluster.sh`.
 
-- Vault runs in standalone persistent mode on Longhorn (`flux/apps/base/vault/app/helmrelease.yaml`).
-- The External Secrets Operator `ClusterSecretStore` is named `vault` (`flux/apps/base/kube-ops/external-secrets/store/clustersecretstore.yaml`).
-- It connects to `http://vault.vault.svc:8200` and reads KV v2 secrets from the `secret` mount.
-- It authenticates using Kubernetes Secret `kube-ops/vault-token` (key `token`), provisioned out-of-band. Use a token scoped to the paths ESO needs, not a Vault root token.
-- Unseal keys, root tokens, and Vault backups are kept outside this repository. Never commit token material or generated Secret YAML.
+- **Flux Git sync**: `home-cluster` is public over HTTPS, so Flux requires no Git credentials.
+- **Vault**: Runs in standalone persistent mode on Longhorn (`flux/apps/base/vault/app/helmrelease.yaml`).
+- **External Secrets Operator**: Uses `ClusterSecretStore/vault` (`flux/apps/base/kube-ops/external-secrets/store/clustersecretstore.yaml`) pointing at `http://vault.vault.svc:8200` (KV v2 mount `secret`).
+- **Bootstrap secret**: `kube-ops/vault-token` (key `token`) is the only initial cluster secret required. Store the scoped read-only ESO token in 1Password (`Talos-Admin` vault, item `kubegit-vault-eso-token`, field `token`).
+- Keep Vault unseal keys, root tokens, and backups in 1Password — never in Git.
 
 The store cannot become `Ready` until Vault is unsealed and `kube-ops/vault-token` exists.
+
+### One-time 1Password item setup (after first Vault init)
+
+```bash
+op item create --category="API Credential" \
+  --vault="Talos-Admin" \
+  --title="kubegit-vault-eso-token" \
+  "token[password]=<scoped-eso-token>"
+```
 
 ## Manual Bootstrap Steps
 
@@ -49,16 +62,12 @@ kubectl apply -f flux/clusters/dev/flux-instance.yaml
 
 Once Flux reconciles `cluster-apps`, it brings up Longhorn, Vault, External Secrets Operator, Kyverno, and the Flux Operator `ResourceSet` (`flux/apps/base/flux-system/flux-operator/`), which takes over management of the Flux Operator Helm release, Web UI, OAuth2/OIDC auth, and Gateway routing.
 
-### 3. Initialize, Unseal, and Connect Vault
-
-1. Initialize and unseal `vault-0` using your out-of-band Vault procedure.
-2. Enable KV v2 on `secret/` and issue a scoped read-only ESO token.
-3. Create `kube-ops/vault-token` (without writing to disk):
+### 3. Provision `kube-ops/vault-token` via 1Password CLI
 
 ```bash
 kubectl create secret generic vault-token \
   --namespace=kube-ops \
-  --from-literal="token=${VAULT_TOKEN}" \
+  --from-literal="token=$(op read 'op://Talos-Admin/kubegit-vault-eso-token/token')" \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
@@ -76,7 +85,9 @@ flux get kustomizations -A
 
 ### Full Cluster Rebuild
 
-Run `./scripts/deploy.sh`, restore or initialize/unseal Vault, then re-run with `VAULT_TOKEN=... ./scripts/deploy.sh --skip-flux-operator`.
+1. Restore cluster access via `home-cluster-talos-config/cluster.sh connect`.
+2. Run `./scripts/deploy.sh` (installs Flux, applies `FluxInstance`, and pulls `kubegit-vault-eso-token` from 1Password into `kube-ops/vault-token`).
+3. Unseal or restore Vault using your unseal keys from 1Password.
 
 ### Vault Pod Restarted / Sealed
 

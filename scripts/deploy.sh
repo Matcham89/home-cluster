@@ -2,16 +2,28 @@
 #
 # Deploy / bootstrap the Home Cluster (Talos + Flux CD + HashiCorp Vault + ESO).
 #
+# Fetches the initial Vault ESO bootstrap token from 1Password via the `op` CLI
+# (matching home-cluster-talos-config's Talos-Admin vault convention), or accepts
+# VAULT_TOKEN / --vault-token directly. No secrets are ever written to disk.
+#
 # Usage:
 #   ./scripts/deploy.sh [options]
 #
 # Options:
-#   --vault-token <token>   Vault token for External Secrets Operator (or set VAULT_TOKEN env var)
-#   --skip-flux-operator    Skip installing/upgrading the Flux Operator Helm chart
-#   --verify-only           Only run reconciliation and health checks
-#   --dry-run               Print actions without modifying the cluster
-#   -y, --yes               Skip interactive confirmation of kubectl context
-#   -h, --help              Show this help message
+#   --vault-token <token>      Vault ESO token (overrides 1Password / VAULT_TOKEN env)
+#   --op-vault <name>          1Password vault name (default: Talos-Admin)
+#   --op-vault-token-ref <ref> 1Password secret reference (default: op://<vault>/kubegit-vault-eso-token/token)
+#   --no-op                    Do not attempt to fetch the Vault token via 1Password CLI
+#   --skip-flux-operator       Skip installing/upgrading the Flux Operator Helm chart
+#   --verify-only              Only run reconciliation and health checks
+#   --dry-run                  Print actions without modifying the cluster
+#   -y, --yes                  Skip interactive confirmation of kubectl context
+#   -h, --help                 Show this help message
+#
+# Environment overrides:
+#   OP_VAULT=Talos-Admin
+#   OP_VAULT_TOKEN_REF=op://Talos-Admin/kubegit-vault-eso-token/token
+#   VAULT_TOKEN=...
 #
 set -euo pipefail
 
@@ -27,6 +39,10 @@ ESO_NAMESPACE="kube-ops"
 ESO_SECRET_NAME="vault-token"
 CLUSTER_SECRET_STORE="vault"
 
+OP_VAULT="${OP_VAULT:-Talos-Admin}"
+OP_VAULT_TOKEN_REF="${OP_VAULT_TOKEN_REF:-}"
+USE_OP=true
+
 SKIP_FLUX_OPERATOR=false
 VERIFY_ONLY=false
 DRY_RUN=false
@@ -38,7 +54,7 @@ warn() { printf '[deploy] WARNING: %s\n' "$*" >&2; }
 err()  { printf '[deploy] ERROR: %s\n' "$*" >&2; exit 1; }
 
 usage() {
-  sed -n '3,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -47,6 +63,20 @@ while [[ $# -gt 0 ]]; do
       [[ $# -ge 2 ]] || err "--vault-token requires a value"
       VAULT_TOKEN_ARG="$2"
       shift 2
+      ;;
+    --op-vault)
+      [[ $# -ge 2 ]] || err "--op-vault requires a value"
+      OP_VAULT="$2"
+      shift 2
+      ;;
+    --op-vault-token-ref)
+      [[ $# -ge 2 ]] || err "--op-vault-token-ref requires a value"
+      OP_VAULT_TOKEN_REF="$2"
+      shift 2
+      ;;
+    --no-op)
+      USE_OP=false
+      shift
       ;;
     --skip-flux-operator)
       SKIP_FLUX_OPERATOR=true
@@ -74,6 +104,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ -z "${OP_VAULT_TOKEN_REF}" ]]; then
+  OP_VAULT_TOKEN_REF="op://${OP_VAULT}/kubegit-vault-eso-token/token"
+fi
+
 run() {
   if [[ "${DRY_RUN}" == "true" ]]; then
     log "[dry-run] $*"
@@ -97,7 +131,7 @@ preflight() {
 
   local current_ctx
   current_ctx="$(kubectl config current-context 2>/dev/null || true)"
-  [[ -n "${current_ctx}" ]] || err "No active kubectl context. Configure kubeconfig for your Talos cluster first."
+  [[ -n "${current_ctx}" ]] || err "No active kubectl context. Run './cluster.sh connect' in home-cluster-talos-config first."
 
   kubectl cluster-info >/dev/null 2>&1 || err "Cannot reach Kubernetes API for context '${current_ctx}'."
   log "Connected to cluster context: ${current_ctx}"
@@ -142,10 +176,32 @@ apply_flux_instance() {
   fi
 }
 
+fetch_vault_token_from_op() {
+  if [[ "${USE_OP}" != "true" ]]; then
+    return 1
+  fi
+  if ! command -v op >/dev/null 2>&1; then
+    log "1Password CLI (op) not found in PATH; skipping 1Password lookup."
+    return 1
+  fi
+
+  log "Fetching Vault ESO token from 1Password (${OP_VAULT_TOKEN_REF})..."
+  local token
+  if token="$(op read "${OP_VAULT_TOKEN_REF}" 2>/dev/null)" && [[ -n "${token}" ]]; then
+    VAULT_TOKEN_ARG="${token}"
+    return 0
+  fi
+
+  warn "Could not read '${OP_VAULT_TOKEN_REF}' from 1Password (item may not exist yet or op is not signed in)."
+  return 1
+}
+
 provision_vault_token() {
   if [[ "${DRY_RUN}" == "true" ]]; then
     if [[ -n "${VAULT_TOKEN_ARG}" ]]; then
-      log "[dry-run] Would ensure Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} exists."
+      log "[dry-run] Would provision Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} from supplied Vault token."
+    elif [[ "${USE_OP}" == "true" ]]; then
+      log "[dry-run] Would fetch Vault ESO token via 1Password (${OP_VAULT_TOKEN_REF}) and apply Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME}."
     else
       log "[dry-run] Would check Vault status and Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME}."
     fi
@@ -158,8 +214,12 @@ provision_vault_token() {
     kubectl create namespace "${ESO_NAMESPACE}"
   fi
 
+  if [[ -z "${VAULT_TOKEN_ARG}" ]]; then
+    fetch_vault_token_from_op || true
+  fi
+
   if [[ -n "${VAULT_TOKEN_ARG}" ]]; then
-    log "Provisioning ${ESO_NAMESPACE}/${ESO_SECRET_NAME} from supplied Vault token..."
+    log "Provisioning ${ESO_NAMESPACE}/${ESO_SECRET_NAME}..."
     kubectl create secret generic "${ESO_SECRET_NAME}" \
       --namespace="${ESO_NAMESPACE}" \
       --from-literal="token=${VAULT_TOKEN_ARG}" \
@@ -168,11 +228,11 @@ provision_vault_token() {
   fi
 
   if kubectl -n "${ESO_NAMESPACE}" get secret "${ESO_SECRET_NAME}" >/dev/null 2>&1; then
-    log "Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} already exists."
+    log "Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} already exists in the cluster."
     return
   fi
 
-  warn "Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} does not exist and no --vault-token / VAULT_TOKEN was provided."
+  warn "Secret ${ESO_NAMESPACE}/${ESO_SECRET_NAME} does not exist and no Vault token was available from 1Password or VAULT_TOKEN."
 
   if kubectl -n "${VAULT_NAMESPACE}" get pod vault-0 >/dev/null 2>&1; then
     log "Checking Vault status on ${VAULT_NAMESPACE}/vault-0..."
@@ -181,12 +241,12 @@ provision_vault_token() {
     log "Vault pod (${VAULT_NAMESPACE}/vault-0) is not running yet. Wait for Flux to reconcile Longhorn and Vault."
   fi
 
-  cat <<'EOF'
+  cat <<EOF
 
-[deploy] Next steps to finish Vault + External Secrets setup out-of-band:
+[deploy] Next steps to finish first-time Vault + 1Password + ESO bootstrap:
   1. Wait for vault-0 to start:
        kubectl -n vault get pods -w
-  2. Initialize and unseal Vault (store unseal keys and root token securely outside Git):
+  2. Initialize and unseal Vault (store unseal keys and root token securely in 1Password):
        kubectl -n vault exec -it vault-0 -- vault operator init
        kubectl -n vault exec -it vault-0 -- vault operator unseal
   3. Enable KV v2 at 'secret/' and create a scoped read-only ESO policy + token:
@@ -199,8 +259,13 @@ provision_vault_token() {
          POL
          vault token create -policy=eso-read -orphan -period=720h
        '
-  4. Re-run this script with the generated ESO token:
-       VAULT_TOKEN='<eso-token>' ./scripts/deploy.sh --skip-flux-operator
+  4. Save the scoped ESO token to 1Password (vault '${OP_VAULT}'):
+       op item create --category="API Credential" \\
+         --vault="${OP_VAULT}" \\
+         --title="kubegit-vault-eso-token" \\
+         "token[password]=<eso-token>"
+  5. Re-run this script (it will fetch the token from 1Password automatically):
+       ./scripts/deploy.sh --skip-flux-operator
 EOF
 }
 
