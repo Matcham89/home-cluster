@@ -9,16 +9,6 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
-  name: n8n
-spec:
-  name: n8n
-  owner: n8n
-  cluster:
-    name: postgres-cluster
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
   name: home-cluster
 spec:
   name: home-cluster

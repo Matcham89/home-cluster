@@ -1,11 +1,4 @@
 ---
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: external-services
-  labels:
-    name: external-services
----
 # PostgreSQL External Service
 apiVersion: v1
 kind: Service

@@ -1,0 +1,42 @@
+---
+apiVersion: cli.kyverno.io/v1
+kind: Test
+metadata:
+  name: kyverno-policies
+policies:
+  - ../disallow-latest-tag.yaml
+  - ../disallow-privileged.yaml
+  - ../require-app-label.yaml
+resources:
+  - resources.yaml
+results:
+  - policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - latest-pod
+    result: fail
+  - policy: disallow-latest-tag
+    kind: Pod
+    resources:
+      - pinned-pod
+    result: pass
+  - policy: disallow-privileged
+    kind: Pod
+    resources:
+      - privileged-pod
+    result: fail
+  - policy: disallow-privileged
+    kind: Pod
+    resources:
+      - plain-pod
+    result: pass
+  - policy: require-app-label
+    kind: Deployment
+    resources:
+      - unlabelled
+    result: fail
+  - policy: require-app-label
+    kind: Deployment
+    resources:
+      - labelled
+    result: pass

@@ -59,7 +59,7 @@ apps/base/<namespace>/<app>/
 │   ├── service.yaml
 │   └── servicemonitor.yaml       # if exposing metrics
 ├── secrets/
-│   └── external-secret.yaml      # pulls from 1Password via ESO
+│   └── external-secret.yaml      # pulls from HashiCorp Vault via ESO
 └── kustomization.yaml
 
 apps/dev/<namespace>/
@@ -112,7 +112,7 @@ Two active Kustomize Components in `infra/` — include via `components:` in a n
 
 | Component | PSS | Use For |
 |---|---|---|
-| `namespace` | restricted | Regular app namespaces (authentik, n8n, kagent, rundeck, databases, 1password) |
+| `namespace` | restricted | Regular app namespaces (authentik, kagent, rundeck, databases, vault) |
 | `namespace-privileged` | privileged | System/storage namespaces (longhorn-system, monitoring, storage, kgateway-system) |
 
 ## Ingress Architecture
@@ -121,19 +121,19 @@ No service mesh. Traffic enters via Cloudflare Tunnel → `ingress-gateway` (age
 
 - **Ingress gateway**: `apps/base/ingress/gateway/gateway.yaml` — agentgateway on port 80, hostname `*.kubegit.com`, MetalLB IP `192.168.1.201`
 - **cloudflared**: `apps/base/ingress/tunnel/` — 2-replica Deployment pulling tunnel token from ExternalSecret
-- **HTTPRoutes**: `apps/base/ingress/httproutes/` — one route per app (agentdesktop, authentik, grafana, kagent, longhorn, n8n, rundeck)
+- **HTTPRoutes**: `apps/base/ingress/httproutes/` — one route per app (agentdesktop, authentik, grafana, kagent, longhorn, rundeck)
 - **ReferenceGrants**: `apps/base/ingress/referencegrants/` — one per target namespace allowing HTTPRoutes in `ingress` to reach backend Services
 - All Cloudflare Zero Trust routes must point to `http://192.168.1.201` (the ingress-gateway LoadBalancer IP)
 
-**Gating a web UI behind Authentik (oauth2-proxy pattern):** apps with no native login (kagent, agentdesktop) sit behind an `oauth2-proxy` Deployment in their own namespace (`apps/base/<namespace>/oauth2-proxy/`). The HTTPRoute's `backendRef` points at the `oauth2-proxy` Service (port `4180`), not the app's Service directly. `oauth2-proxy` authenticates against a **dedicated confidential-client** Authentik provider/application (`terraform/authentik/applications.tf`, slug convention `<app>-kubegit-com`) — if the app already has an Authentik application for something else (e.g. agentdesktop's CLI daemon uses a public/native client for device enrollment, slug `agentdesktop`, redirect `127.0.0.1:<port>`), that one can't be reused for oauth2-proxy; add a second, separate provider/application instead of repurposing it. Client id/secret/cookie-secret come from a dedicated Bitwarden-backed `ExternalSecret` (`<app>-oauth2-proxy`), read into Terraform via a `data.kubernetes_secret_v1` lookup so the Authentik provider's credentials match what oauth2-proxy actually uses.
+**Gating a web UI behind Authentik (oauth2-proxy pattern):** apps with no native login (kagent, agentdesktop) sit behind an `oauth2-proxy` Deployment in their own namespace (`apps/base/<namespace>/oauth2-proxy/`). The HTTPRoute's `backendRef` points at the `oauth2-proxy` Service (port `4180`), not the app's Service directly. `oauth2-proxy` authenticates against a **dedicated confidential-client** Authentik provider/application (`terraform/authentik/applications.tf`, slug convention `<app>-kubegit-com`) — if the app already has an Authentik application for something else (e.g. agentdesktop's CLI daemon uses a public/native client for device enrollment, slug `agentdesktop`, redirect `127.0.0.1:<port>`), that one can't be reused for oauth2-proxy; add a second, separate provider/application instead of repurposing it. Client id/secret/cookie-secret come from a dedicated Vault-backed `ExternalSecret` (`<app>-oauth2-proxy`), read into Terraform via a `data.kubernetes_secret_v1` lookup so the Authentik provider's credentials match what oauth2-proxy actually uses.
 
 ## Secret Management
 
-Secrets are managed via **External Secrets Operator (ESO)** pulling from **1Password**. The 1Password Connect operator runs in the `1password` namespace.
+Secrets are managed via **External Secrets Operator (ESO)** pulling from **HashiCorp Vault**. Vault runs in the `vault` namespace in standalone persistent mode on Longhorn.
 
 - `ExternalSecret` resources live in `apps/base/<app>/secrets/`
-- They reference a `ClusterSecretStore` (1Password) and map item fields to Kubernetes secret keys
-- The secrets `ks.yaml` should have `dependsOn` set to the 1password/ESO Kustomization and `wait: true` so downstream app deployments only start after secrets are available
+- They reference `ClusterSecretStore/vault` and map Vault KV v2 paths (`secret` mount) to Kubernetes secret keys
+- The ESO store authenticates via `kube-ops/vault-token` (key `token`), provisioned out-of-band via `./scripts/deploy.sh`
 
 ## External Services
 
@@ -167,8 +167,8 @@ Reusable network policies live in `apps/base/network-policies/<namespace>/`. The
 
 ```
 cert-manager → (almost everything with TLS)
-cnpg-system  → (apps using PostgreSQL: authentik, n8n, etc.)
+cnpg-system  → (apps using PostgreSQL: authentik, agentdesktop, etc.)
 ingress-gateway → (all app namespaces with HTTPRoutes)
-kube-prometheus-stack → (anything with ServiceMonitors)
-1password → external-secrets → (all apps with ExternalSecrets)
+kube-prometheus-stack → (anything with ServiceMonitors / PodMonitors)
+longhorn → vault → external-secrets → (all apps with ExternalSecrets)
 ```

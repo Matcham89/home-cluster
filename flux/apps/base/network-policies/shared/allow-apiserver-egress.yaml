@@ -1,0 +1,33 @@
+---
+# Allow every pod in the namespace to reach the Kubernetes API server.
+# The API server is reachable by any pod in a default-deny namespace so
+# controllers and sidecars are never locked out; RBAC still authorizes what
+# the pod can actually do.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-apiserver-egress
+spec:
+  podSelector: {}
+  policyTypes:
+  - Egress
+  egress:
+  # Siderolabs flannel evaluates policies before kube-proxy DNAT, so we allow
+  # both the pre-DNAT kubernetes Service ClusterIP (:443) and the post-DNAT
+  # Talos control plane node IPs (:6443).
+  - to:
+    - ipBlock:
+        cidr: 10.96.0.1/32
+    ports:
+    - port: 443
+      protocol: TCP
+  - to:
+    - ipBlock:
+        cidr: 192.168.1.181/32
+    - ipBlock:
+        cidr: 192.168.1.182/32
+    - ipBlock:
+        cidr: 192.168.1.183/32
+    ports:
+    - port: 6443
+      protocol: TCP

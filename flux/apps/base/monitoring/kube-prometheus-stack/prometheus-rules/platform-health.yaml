@@ -1,0 +1,66 @@
+---
+# PrometheusRule for platform health alerting
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform-health
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: platform-health
+      rules:
+        - alert: KubePodStuckTerminating
+          expr: kube_pod_deletion_timestamp > 0 and time() - kube_pod_deletion_timestamp > 600
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod stuck terminating for over 10 minutes"
+            description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been terminating for over 10 minutes."
+
+        - alert: KubePodNotReady
+          expr: kube_pod_status_ready{condition="false"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod not ready for over 15 minutes"
+            description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has not been ready for over 15 minutes."
+
+        - alert: KubePodCrashLooping
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Container restarting repeatedly"
+            description: "Container in pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is restarting repeatedly."
+
+        - alert: FluxResourceNotReady
+          expr: gotk_resource_info{ready="False"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Flux resource not ready"
+            description: "Flux resource {{ $labels.name }} in namespace {{ $labels.namespace }} has not been ready for over 15 minutes."
+
+        - alert: ExternalSecretNotReady
+          expr: 'externalsecret_status_condition{condition="Ready",status="False"} == 1'
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "ExternalSecret not ready"
+            description: "ExternalSecret {{ $labels.name }} in namespace {{ $labels.exported_namespace }} has not been ready for over 15 minutes."
+
+        - alert: LokiIngesterFlushFailures
+          expr: increase(loki_ingester_chunks_flush_failures_total[10m]) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Loki is failing to flush chunks"
+            description: "Loki ingester in namespace {{ $labels.namespace }} is failing to flush chunks."
