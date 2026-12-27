@@ -25,14 +25,14 @@ resource "cloudflare_zero_trust_access_policy" "admin_google" {
 resource "cloudflare_zero_trust_access_application" "apps" {
   for_each = local.apps
 
-  account_id               = var.account_id
-  name                     = each.value.name
-  domain                   = each.value.hostname
-  type                     = "self_hosted"
-  session_duration         = "24h"
-  allowed_idps             = [var.google_idp_id]
+  account_id                = var.account_id
+  name                      = each.value.name
+  domain                    = each.value.hostname
+  type                      = "self_hosted"
+  session_duration          = "24h"
+  allowed_idps              = [var.google_idp_id]
   auto_redirect_to_identity = true
-  app_launcher_visible     = true
+  app_launcher_visible      = true
 
   policies = [
     {
