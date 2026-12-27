@@ -17,12 +17,27 @@ Manages edge authentication, Cloudflare Tunnel routing, WARP private networking,
 ```bash
 cd terraform/cloudflare
 
-# Provide a Cloudflare API token with Access, Tunnel, and Zone DNS Edit permissions
-export CLOUDFLARE_API_TOKEN="<token-from-1password>"
+# Provide a Cloudflare API token with Access, Tunnel, Account API Tokens, and Zone DNS Edit permissions
+export CLOUDFLARE_API_TOKEN="$(op read 'op://Talos-Admin/kubegit-cloudflare-terraform-token/token')"
 
 terraform init
 terraform plan   # imports.tf adopts all existing live resources cleanly
 terraform apply
+```
+
+### Capturing API Keys from Terraform Outputs
+
+After `terraform apply`, capture the generated `cert-manager` DNS-01 token and tunnel token directly from Terraform outputs into 1Password (`Home Cluster Flux`) and HashiCorp Vault:
+
+```bash
+# Save cert-manager DNS-01 token to 1Password + Vault
+DNS_TOKEN="$(terraform output -raw cert_manager_dns_api_token)"
+op item edit "cloudflare/api-token" --vault "Home Cluster Flux" "api-token[password]=${DNS_TOKEN}"
+
+ROOT_TOKEN="$(op document get kubegit-vault-init.json --vault Talos-Admin | python3 -c 'import json,sys; print(json.load(sys.stdin)["root_token"])')"
+kubectl -n vault exec vault-0 -- env VAULT_TOKEN="${ROOT_TOKEN}" \
+  vault kv put -mount=secret cloudflare/api-token api-token="${DNS_TOKEN}"
+unset DNS_TOKEN ROOT_TOKEN
 ```
 
 ## Connecting via WARP
