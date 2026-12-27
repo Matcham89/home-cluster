@@ -12,11 +12,16 @@ Manages edge authentication, Cloudflare Tunnel routing, WARP private networking,
   - Default WARP split-tunnel excludes are split around `192.168.1.0/24` so LAN traffic enters WARP.
 - **Cloudflare Tunnel Ingress (`home.kubegit.com`)** & **Proxied DNS CNAMEs** for the active `*.kubegit.com` apps.
 
+## State Storage
+
+Terraform state (including sensitive token outputs) is stored remotely in Kubernetes (`kube-ops` namespace, `secret_suffix = "cloudflare-tfstate"`) via `backend "kubernetes"`, using your active Talos `~/.kube/config` context — no local `terraform.tfstate` file is written to disk.
+
 ## Usage
 
 ```bash
 cd terraform/cloudflare
 
+# Ensure kubectl is connected to the Talos cluster (for remote state)
 # Provide a Cloudflare API token with Access, Tunnel, Account API Tokens, and Zone DNS Edit permissions
 export CLOUDFLARE_API_TOKEN="$(op read 'op://Talos-Admin/kubegit-cloudflare-terraform-token/token')"
 
