@@ -112,7 +112,7 @@ Browser (Google Auth)
 
 ## 4. Terraform Configuration & Off-Cluster R2 State
 
-- **Directory**: [`terraform/cloudflare/`](../terraform/cloudflare/README.md) (`Terraform >= 1.10`, `cloudflare/cloudflare ~> 5.0`).
+- **Directory**: [`terraform/cloudflare/`](terraform-cloudflare.md) (`Terraform >= 1.10`, `cloudflare/cloudflare ~> 5.0`).
 - **Remote State Backend**: Off-cluster private Cloudflare R2 bucket **`home-cluster-tfstate`** (`key = "cloudflare/terraform.tfstate"`, `use_lockfile = true`), decoupling state from the Talos cluster for clean disaster recovery.
 - **Required Token Permissions**:
   - **`kubegit-r2-tfstate`** (*R2 Account API Token*): `Object Read & Write` on bucket `home-cluster-tfstate`.

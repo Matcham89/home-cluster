@@ -1,0 +1,70 @@
+site_name: Home Cluster Docs
+site_description: Flux CD v2 GitOps, Talos Linux, HashiCorp Vault, and Cloudflare Zero Trust documentation for kubegit
+site_url: https://matcham89.github.io/home-cluster/
+repo_url: https://github.com/Matcham89/home-cluster
+repo_name: Matcham89/home-cluster
+edit_uri: edit/main/docs/
+
+exclude_docs: |
+  substrate-*.md
+  2026-08-27-*.md
+  PROPOSAL-*.md
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Architecture:
+      - Cloudflare Zero Trust, WARP & Secrets: cloudflare-zero-trust-and-secrets.md
+      - Flux GitOps Guide: flux-gitops.md
+      - Monitoring & Logging: monitoring.md
+  - Operations:
+      - Bootstrap & Disaster Recovery: bootstrap.md
+      - Terraform (Cloudflare): terraform-cloudflare.md
+  - Notes:
+      - Migration Brief: k8s-migration-brief.md
+      - Substrate & KAgent Notes: 2026-06-15-substrate-kagent-talos-deployment-writeup.md

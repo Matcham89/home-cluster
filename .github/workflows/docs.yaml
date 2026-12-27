@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Docs (MkDocs Material)"
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - bootstrap/README.md
+      - flux/CLAUDE.md
+      - flux/apps/dev/monitoring/README.md
+      - terraform/cloudflare/**
+      - .github/workflows/docs.yaml
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - bootstrap/README.md
+      - flux/CLAUDE.md
+      - flux/apps/dev/monitoring/README.md
+      - terraform/cloudflare/**
+      - .github/workflows/docs.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate fresh terraform-docs tables
+        uses: terraform-docs/gh-actions@v1.4.0
+        with:
+          working-dir: terraform/cloudflare
+          output-file: README.md
+          output-method: inject
+          config-file: .terraform-docs.yml
+          git-push: "false"
+
+      - name: Stage repo Markdown into docs/
+        run: |
+          sed \
+            -e 's|\.\./terraform/cloudflare/README\.md|terraform-cloudflare.md|g' \
+            -e 's|\.\./docs/cloudflare-zero-trust-and-secrets\.md|cloudflare-zero-trust-and-secrets.md|g' \
+            bootstrap/README.md > docs/bootstrap.md
+          cp flux/CLAUDE.md docs/flux-gitops.md
+          cp flux/apps/dev/monitoring/README.md docs/monitoring.md
+          sed \
+            -e 's|\.\./\.\./\.github/workflows/terraform-cloudflare\.yaml|https://github.com/Matcham89/home-cluster/blob/main/.github/workflows/terraform-cloudflare.yaml|g' \
+            terraform/cloudflare/README.md > docs/terraform-cloudflare.md
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install --no-cache-dir mkdocs-material
+
+      - name: Build site (strict)
+        run: mkdocs build --strict --site-dir site
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

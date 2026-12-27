@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Terraform Docs"
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - terraform/**
+      - .terraform-docs.yml
+      - .github/workflows/terraform-docs.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  terraform-docs:
+    name: Generate terraform-docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Render terraform-docs
+        uses: terraform-docs/gh-actions@v1.4.0
+        with:
+          working-dir: terraform/cloudflare
+          output-file: README.md
+          output-method: inject
+          config-file: .terraform-docs.yml
+          git-push: "true"
+          git-commit-message: "docs(terraform): update terraform-docs tables"
