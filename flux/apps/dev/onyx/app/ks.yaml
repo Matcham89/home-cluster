@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app onyx
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  dependsOn:
+    - name: onyx-secrets
+    - name: databases-cluster
+      namespace: databases
+    - name: seaweedfs
+      namespace: storage
+  interval: 1h
+  path: ./flux/apps/base/onyx/app
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: onyx
+  timeout: 15m
+  prune: true
+  wait: true

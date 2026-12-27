@@ -1,0 +1,173 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: onyx
+spec:
+  parentRefs:
+    - name: ingress-gateway
+      namespace: ingress
+      sectionName: http
+  hostnames:
+    - onyx.kubegit.com
+  rules:
+    # OAuth authorization server metadata (MCP)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /.well-known/oauth-authorization-server
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /oauth-provider/metadata
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-api-service
+          port: 8080
+
+    # OAuth protected resource metadata (MCP)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /.well-known/oauth-protected-resource
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-mcp-server-service
+          port: 8090
+
+    # MCP OAuth callback must be served by the Next.js web server
+    - matches:
+        - path:
+            type: Exact
+            value: /mcp/oauth/callback
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-webserver
+          port: 3000
+
+    # MCP server endpoints (strip /mcp prefix)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-mcp-server-service
+          port: 8090
+
+    # Backend API endpoints (strip /api prefix)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-api-service
+          port: 8080
+
+    # Direct API routes without /api prefix (OpenAPI, SAML, SCIM)
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /openapi.json
+        - path:
+            type: PathPrefix
+            value: /auth/saml
+        - path:
+            type: PathPrefix
+            value: /scim
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-api-service
+          port: 8080
+
+    # Default catch-all to Onyx Next.js web UI
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-Proto
+                value: https
+              - name: X-Forwarded-Port
+                value: "443"
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: onyx-webserver
+          port: 3000

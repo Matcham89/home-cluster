@@ -17,6 +17,7 @@ resources:
   - ./longhorn-system
   - ./metrics-server
   - ./monitoring
+  - ./onyx
   - ./storage
   - ./substrate
   - ./vault

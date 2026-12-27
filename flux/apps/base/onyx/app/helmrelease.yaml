@@ -1,0 +1,269 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: onyx
+spec:
+  interval: 1h
+  url: oci://ghcr.io/onyx-dot-app/charts/onyx
+  ref:
+    # renovate: datasource=github-releases depName=onyx-dot-app/onyx
+    tag: 6.0.0
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: onyx
+spec:
+  interval: 1h
+  releaseName: onyx
+  chartRef:
+    kind: OCIRepository
+    name: onyx
+  install:
+    crds: CreateReplace
+    createNamespace: true
+    remediation:
+      retries: 3
+    timeout: 15m
+  upgrade:
+    crds: CreateReplace
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+    timeout: 15m
+  values:
+    global:
+      version: "v6.0.0"
+      pullPolicy: "IfNotPresent"
+
+    # Use shared CNPG Postgres 17 in the databases namespace
+    postgresql:
+      enabled: false
+    postgresqlOperator:
+      enabled: false
+
+    # Use shared SeaweedFS S3 in the storage namespace
+    minio:
+      enabled: false
+    objectStore:
+      enabled: false
+
+    # Expose via Gateway API HTTPRoute on ingress-gateway instead of bundled ingress-nginx
+    nginx:
+      enabled: false
+    ingress:
+      enabled: false
+
+    # Disable Firecracker / container sandboxes (avoids privileged DaemonSets blocked by Kyverno)
+    craft:
+      sandboxRuntime: "off"
+    harnessSandbox:
+      enabled: false
+
+    slackbot:
+      enabled: false
+    discordbot:
+      enabled: false
+    webhookServer:
+      enabled: false
+
+    mcpServer:
+      enabled: true
+
+    vectorDB:
+      enabled: true
+
+    opensearch:
+      enabled: true
+      singleNode: true
+      replicas: 1
+      extraEnvs:
+        - name: OPENSEARCH_INITIAL_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: onyx-secrets
+              key: OPENSEARCH_ADMIN_PASSWORD
+      persistence:
+        enabled: true
+        size: 20Gi
+        storageClass: longhorn
+        image: busybox
+        imageTag: "1.37.0"
+      resources:
+        requests:
+          cpu: 500m
+          memory: 2Gi
+        limits:
+          memory: 4Gi
+      opensearchJavaOpts: "-Xmx2g -Xms2g -XX:ActiveProcessorCount=2"
+
+    redis:
+      enabled: true
+      redisStandalone:
+        redisSecret:
+          secretName: onyx-secrets
+          secretKey: REDIS_PASSWORD
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            storageClassName: longhorn
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 1Gi
+
+    webserver:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+
+    api:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 1Gi
+        limits:
+          memory: 3Gi
+
+    inferenceCapability:
+      resources:
+        requests:
+          cpu: 500m
+          memory: 2Gi
+        limits:
+          memory: 6Gi
+
+    indexCapability:
+      resources:
+        requests:
+          cpu: 500m
+          memory: 2Gi
+        limits:
+          memory: 6Gi
+
+    celery_beat:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+
+    celery_worker_primary:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 4Gi
+
+    celery_worker_light:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 2Gi
+
+    celery_worker_heavy:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 4Gi
+
+    celery_worker_monitoring:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 2Gi
+
+    celery_worker_docfetching:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 4Gi
+
+    celery_worker_docprocessing:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 1Gi
+        limits:
+          memory: 6Gi
+
+    celery_worker_docconversion:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 4Gi
+
+    celery_worker_user_file_processing:
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          memory: 2Gi
+
+    celery_worker_scheduled_tasks:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 2Gi
+
+    auth:
+      postgresql:
+        enabled: true
+        existingSecret: onyx-secrets
+        secretKeys:
+          POSTGRES_USER: POSTGRES_USER
+          POSTGRES_PASSWORD: POSTGRES_PASSWORD
+      redis:
+        enabled: true
+        existingSecret: onyx-secrets
+        secretKeys:
+          REDIS_PASSWORD: REDIS_PASSWORD
+      objectstorage:
+        enabled: true
+        existingSecret: onyx-s3
+        secretKeys:
+          S3_AWS_ACCESS_KEY_ID: AWS_ACCESS_KEY_ID
+          S3_AWS_SECRET_ACCESS_KEY: AWS_SECRET_ACCESS_KEY
+      opensearch:
+        enabled: true
+        existingSecret: onyx-secrets
+        secretKeys:
+          OPENSEARCH_ADMIN_USERNAME: OPENSEARCH_ADMIN_USERNAME
+          OPENSEARCH_ADMIN_PASSWORD: OPENSEARCH_ADMIN_PASSWORD
+      userauth:
+        enabled: true
+        existingSecret: onyx-secrets
+        secretKeys:
+          USER_AUTH_SECRET: USER_AUTH_SECRET
+      sandboxNodeRegistration:
+        enabled: false
+
+    configMap:
+      WEB_DOMAIN: "https://onyx.kubegit.com"
+      DOMAIN: "onyx.kubegit.com"
+      POSTGRES_HOST: "postgres-cluster-rw.databases.svc.cluster.local"
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: "onyx"
+      S3_ENDPOINT_URL: "http://seaweedfs-s3.storage.svc.cluster.local:8333"
+      S3_FILE_STORE_BUCKET_NAME: "onyx-file-store-bucket"
+      DISABLE_TELEMETRY: "true"
