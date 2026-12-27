@@ -48,6 +48,16 @@ kubectl -n vault exec vault-0 -- env VAULT_TOKEN="${ROOT_TOKEN}" \
 unset DNS_TOKEN ROOT_TOKEN
 ```
 
+## CI/CD Pipeline (GitHub Actions)
+
+Managed by [`.github/workflows/terraform-cloudflare.yaml`](../../.github/workflows/terraform-cloudflare.yaml):
+- **Pull Requests** touching `terraform/cloudflare/**`: runs `terraform fmt -check`, `init`, `validate`, and `plan`, posting the plan output directly as a PR comment and job summary.
+- **Merges to `main`**: runs `terraform init`, `validate`, `plan -out=tfplan`, and `apply -auto-approve tfplan` against the off-cluster R2 state backend (serialized via concurrency group `terraform-cloudflare-apply` with `cancel-in-progress: false`).
+- **Required GitHub Repository Secrets** (sourced from 1Password `Talos-Admin`):
+  - `CLOUDFLARE_API_TOKEN` (`kubegit-cloudflare-terraform-token/token`)
+  - `R2_ACCESS_KEY_ID` (`kubegit-r2-tfstate/access_key_id`)
+  - `R2_SECRET_ACCESS_KEY` (`kubegit-r2-tfstate/secret_access_key`)
+
 ## Connecting via WARP
 
 1. Install the **Cloudflare One / WARP** client on your laptop/phone.
