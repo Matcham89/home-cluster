@@ -1,0 +1,12 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: kagent-agent
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-harness
+  template:
+    ref:
+      name: kagent-agent

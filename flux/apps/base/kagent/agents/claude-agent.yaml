@@ -1,0 +1,12 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: claude-agent
+  namespace: kagent
+spec:
+  harnessRef:
+    name: claude-harness
+  template:
+    ref:
+      name: claude-agent
