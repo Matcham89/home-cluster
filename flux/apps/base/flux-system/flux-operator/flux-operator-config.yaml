@@ -42,21 +42,13 @@ spec:
             config:
               baseURL: "https://flux.<< inputs.domain >>"
               authentication:
-                type: OAuth2
-                oauth2:
-                  provider: OIDC
-                  issuerURL: "https://authentik.kubegit.com/application/o/flux-kubegit-com/"
+                type: Anonymous
+                anonymous:
+                  username: "admin"
+                  groups:
+                    - "flux-admins"
             ingress:
               enabled: false
-        valuesFrom:
-          - kind: Secret
-            name: flux-web-client
-            valuesKey: client-id
-            targetPath: web.config.authentication.oauth2.clientID
-          - kind: Secret
-            name: flux-web-client
-            valuesKey: client-secret
-            targetPath: web.config.authentication.oauth2.clientSecret
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -12,6 +12,6 @@ metadata:
   name: home-cluster
 spec:
   name: home-cluster
-  owner: authentik
+  owner: postgres
   cluster:
     name: postgres-cluster

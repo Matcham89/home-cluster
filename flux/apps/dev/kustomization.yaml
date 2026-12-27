@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - ./agentflow-system
   - ./agentgateway-system
-  - ./authentik
   - ./cnpg-system
   - ./databases
   - ./external-services
