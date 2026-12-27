@@ -33,6 +33,9 @@ spec:
       auth_enabled: false
       commonConfig:
         replication_factor: 1
+      memberlist:
+        rejoin_interval: 1m
+        abort_if_cluster_join_fails: false
       schemaConfig:
         configs:
           - from: "2024-04-01"

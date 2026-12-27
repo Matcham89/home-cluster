@@ -27,8 +27,34 @@ spec:
     server:
       dev:
         enabled: false
+      extraEnvironmentVars:
+        GOOGLE_APPLICATION_CREDENTIALS: /vault/userconfig/vault-kms-creds/credentials.json
+      extraVolumes:
+        - type: secret
+          name: vault-kms-creds
       standalone:
         enabled: true
+        config: |
+          ui = true
+
+          listener "tcp" {
+            tls_disable = 1
+            address = "[::]:8200"
+            cluster_address = "[::]:8201"
+          }
+
+          storage "file" {
+            path = "/vault/data"
+          }
+
+          seal "gcpckms" {
+            project    = "kubegit-home-cluster"
+            region     = "us-west1"
+            key_ring   = "vault-unseal"
+            crypto_key = "vault-unseal-key"
+          }
+
+          disable_mlock = true
       dataStorage:
         enabled: true
         size: 5Gi
