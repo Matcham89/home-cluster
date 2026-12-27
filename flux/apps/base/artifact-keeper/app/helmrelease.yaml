@@ -82,6 +82,8 @@ spec:
       enabled: false
     ingress:
       enabled: false
+    networkPolicy:
+      enabled: false
     httpRoute:
       enabled: true
       parentRefs:
