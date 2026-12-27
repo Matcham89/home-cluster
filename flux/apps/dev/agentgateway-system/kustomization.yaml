@@ -19,4 +19,3 @@ resources:
   - ./referencegrants/ks.yaml
   - ./observability/ks.yaml
   - ./secrets/ks.yaml
-  - ./agentdesktop/ks.yaml
