@@ -1,0 +1,20 @@
+---
+# Dedicated internal LAN LoadBalancer VIP for Talos containerd pull-through
+# registry mirrors (bypasses Cloudflare Access while keeping public UI protected).
+apiVersion: v1
+kind: Service
+metadata:
+  name: artifact-keeper-lan
+  annotations:
+    metallb.universe.tf/loadBalancerIPs: "192.168.1.210"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/instance: artifact-keeper
+    app.kubernetes.io/name: artifact-keeper
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP

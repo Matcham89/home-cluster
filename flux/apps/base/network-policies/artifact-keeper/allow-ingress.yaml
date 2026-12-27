@@ -1,6 +1,7 @@
 ---
-# Allow ingress-gateway (fronted by Cloudflare Access) and in-cluster nodes/pods
-# to reach Artifact Keeper web UI (3000) and backend API/OCI registry (8080).
+# Allow ingress-gateway (fronted by Cloudflare Access), Talos LAN nodes
+# (containerd pull-through mirrors via 192.168.1.210:8080), and in-cluster
+# workloads (kagent sandboxes pulling PyPI/npm) to reach Artifact Keeper.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -17,6 +18,13 @@ spec:
       ports:
         - port: 3000
           protocol: TCP
+        - port: 8080
+          protocol: TCP
+    - from:
+        - ipBlock:
+            cidr: 192.168.1.0/24
+        - namespaceSelector: {}
+      ports:
         - port: 8080
           protocol: TCP
     - from:
