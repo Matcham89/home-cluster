@@ -1,0 +1,15 @@
+/* Give Mermaid architecture diagrams full width and comfortable readability */
+.md-grid {
+  max-width: 72rem;
+}
+
+.mermaid {
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.mermaid svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
