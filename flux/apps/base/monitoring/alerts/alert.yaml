@@ -1,12 +1,13 @@
 ---
 # Alert for all Flux failures and warnings
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
+apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
 metadata:
   name: flux-system
   namespace: flux-system
 spec:
-  summary: "Flux GitOps alerts from home-cluster"
+  eventMetadata:
+    summary: "Flux GitOps alerts from home-cluster"
   providerRef:
     name: alertmanager
   eventSeverity: error
@@ -30,13 +31,14 @@ spec:
   suspend: false
 ---
 # Alert for important info events (optional - can be noisy)
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
+apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Alert
 metadata:
   name: flux-info
   namespace: flux-system
 spec:
-  summary: "Flux info events from home-cluster"
+  eventMetadata:
+    summary: "Flux info events from home-cluster"
   providerRef:
     name: alertmanager
   eventSeverity: info

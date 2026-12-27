@@ -1,6 +1,6 @@
 ---
 # Flux notification provider for Grafana Alertmanager
-apiVersion: notification.toolkit.fluxcd.io/v1beta3
+apiVersion: notification.toolkit.fluxcd.io/v1
 kind: Provider
 metadata:
   name: alertmanager
