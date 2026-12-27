@@ -1,0 +1,26 @@
+---
+# Allow ingress-gateway (fronted by Cloudflare Access) to reach Onyx web UI,
+# API server, and MCP server, plus intra-namespace communication between Onyx
+# components (webserver, api, celery workers, model servers, opensearch, redis).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-onyx-ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+      ports:
+        - port: 3000
+          protocol: TCP
+        - port: 8080
+          protocol: TCP
+        - port: 8090
+          protocol: TCP
+    - from:
+        - podSelector: {}

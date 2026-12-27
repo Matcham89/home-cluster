@@ -78,5 +78,10 @@ locals {
       subdomain = "artifacts"
       hostname  = "artifacts.${var.domain}"
     }
+    onyx = {
+      name      = "Onyx"
+      subdomain = "onyx"
+      hostname  = "onyx.${var.domain}"
+    }
   }
 }
