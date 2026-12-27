@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.7"
+  required_version = ">= 1.10"
 
   required_providers {
     cloudflare = {
@@ -8,12 +8,25 @@ terraform {
     }
   }
 
-  # Store Terraform state securely in-cluster (kube-ops) rather than local
-  # plaintext terraform.tfstate files, using the active Talos kubeconfig context.
-  backend "kubernetes" {
-    secret_suffix = "cloudflare-tfstate"
-    namespace     = "kube-ops"
-    config_path   = "~/.kube/config"
+  # Store Terraform state off-cluster in Cloudflare R2 (S3-compatible) with native
+  # S3 lockfile support so state survives a full Talos cluster rebuild.
+  # Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your R2 API token credentials.
+  backend "s3" {
+    bucket = "home-cluster-tfstate"
+    key    = "cloudflare/terraform.tfstate"
+    region = "auto"
+
+    endpoints = {
+      s3 = "https://8c0ca3182087731739973d9c2a1028ab.r2.cloudflarestorage.com"
+    }
+
+    use_lockfile                = true
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    use_path_style              = true
   }
 }
 

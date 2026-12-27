@@ -14,18 +14,21 @@ Manages edge authentication, Cloudflare Tunnel routing, WARP private networking,
 
 ## State Storage
 
-Terraform state (including sensitive token outputs) is stored remotely in Kubernetes (`kube-ops` namespace, `secret_suffix = "cloudflare-tfstate"`) via `backend "kubernetes"`, using your active Talos `~/.kube/config` context — no local `terraform.tfstate` file is written to disk.
+Terraform state (including sensitive token outputs) is stored **off-cluster** in the private Cloudflare R2 bucket **`home-cluster-tfstate`** (`key = "cloudflare/terraform.tfstate"`, native S3 lockfile via `use_lockfile = true`), so state survives a full Talos cluster rebuild and is never written to local disk.
+
+Create an R2 API token scoped to **`home-cluster-tfstate` (Object Read & Write)** in Cloudflare Dashboard → *R2 Object Storage → Manage R2 API Tokens*, and store its Access Key ID + Secret Access Key in 1Password (`Talos-Admin` → `kubegit-r2-tfstate`).
 
 ## Usage
 
 ```bash
 cd terraform/cloudflare
 
-# Ensure kubectl is connected to the Talos cluster (for remote state)
-# Provide a Cloudflare API token with Access, Tunnel, Account API Tokens, and Zone DNS Edit permissions
+# Load R2 S3 backend credentials and Cloudflare provider API token from 1Password
+export AWS_ACCESS_KEY_ID="$(op read 'op://Talos-Admin/kubegit-r2-tfstate/access_key_id')"
+export AWS_SECRET_ACCESS_KEY="$(op read 'op://Talos-Admin/kubegit-r2-tfstate/secret_access_key')"
 export CLOUDFLARE_API_TOKEN="$(op read 'op://Talos-Admin/kubegit-cloudflare-terraform-token/token')"
 
-terraform init
+terraform init -reconfigure
 terraform plan   # imports.tf adopts all existing live resources cleanly
 terraform apply
 ```
