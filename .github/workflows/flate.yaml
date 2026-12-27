@@ -64,6 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           MARKER="<!-- flux-flate-diff -->"
           {
@@ -71,7 +72,18 @@ jobs:
             echo "### Flux Rendered Diff (\`flate diff\`)"
             echo ""
             if [ -s /tmp/flate-diff.md ]; then
-              head -c 55000 /tmp/flate-diff.md
+              LINES=$(wc -l < /tmp/flate-diff.md | tr -d ' ')
+              BYTES=$(wc -c < /tmp/flate-diff.md | tr -d ' ')
+              echo "<details><summary>Show Flux Diff (${LINES} lines) — <a href=\"${RUN_URL}\">full job summary</a></summary>"
+              echo ""
+              head -c 25000 /tmp/flate-diff.md
+              if [ "$BYTES" -gt 25000 ]; then
+                echo ""
+                echo ""
+                echo "_Diff truncated at 25 KB — see the [GitHub Actions run summary](${RUN_URL}) for the full output._"
+              fi
+              echo ""
+              echo "</details>"
             else
               echo "_No rendered manifest or HelmRelease changes detected._"
             fi
