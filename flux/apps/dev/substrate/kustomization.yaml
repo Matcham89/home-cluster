@@ -10,5 +10,5 @@ components:
 
 
 resources:
-  - ./substate-crds/ks.yaml
+  - ./substrate-crds/ks.yaml
   - ./substrate-operator/ks.yaml

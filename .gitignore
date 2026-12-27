@@ -17,3 +17,4 @@ id_rsa*
 .vscode/
 .idea/
 *.log
+/kubectl

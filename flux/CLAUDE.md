@@ -112,8 +112,8 @@ Two active Kustomize Components in `infra/` — include via `components:` in a n
 
 | Component | PSS | Use For |
 |---|---|---|
-| `namespace` | restricted | Regular app namespaces (authentik, kagent, rundeck, databases, vault) |
-| `namespace-privileged` | privileged | System/storage namespaces (longhorn-system, monitoring, storage, kgateway-system) |
+| `namespace` | restricted | Regular app namespaces (authentik, databases, vault) |
+| `namespace-privileged` | privileged | System/storage namespaces (longhorn-system, monitoring, storage, kube-ops, agentgateway-system) |
 
 ## Ingress Architecture
 
@@ -121,7 +121,7 @@ No service mesh. Traffic enters via Cloudflare Tunnel → `ingress-gateway` (age
 
 - **Ingress gateway**: `apps/base/ingress/gateway/gateway.yaml` — agentgateway on port 80, hostname `*.kubegit.com`, MetalLB IP `192.168.1.201`
 - **cloudflared**: `apps/base/ingress/tunnel/` — 2-replica Deployment pulling tunnel token from ExternalSecret
-- **HTTPRoutes**: `apps/base/ingress/httproutes/` — one route per app (authentik, grafana, kagent, longhorn, rundeck)
+- **HTTPRoutes**: `apps/base/ingress/httproutes/` — one route per app (authentik, grafana, longhorn)
 - **ReferenceGrants**: `apps/base/ingress/referencegrants/` — one per target namespace allowing HTTPRoutes in `ingress` to reach backend Services
 - All Cloudflare Zero Trust routes must point to `http://192.168.1.201` (the ingress-gateway LoadBalancer IP)
 
@@ -140,8 +140,7 @@ Secrets are managed via **External Secrets Operator (ESO)** pulling from **Hashi
 Off-cluster services (running at `192.168.1.100`) are exposed in-cluster via **EndpointSlice** resources in the `external-services` namespace. This allows in-cluster apps to reach them by Service name without leaving the cluster DNS.
 
 Key external services exposed this way:
-- PostgreSQL `:5432` — used by authentik, n8n (via `cnpg-system` cluster or direct)
-- Qdrant `:6333/6334` — vector database
+- PostgreSQL `:5432` — off-cluster Postgres
 - SeaweedFS `:8333` (S3), `:8888` (Filer), `:9333` (Master)
 - Ollama `:11434` — local LLM inference
 
@@ -153,9 +152,9 @@ Reusable network policies live in `apps/base/network-policies/<namespace>/`. The
 
 **Important — not actually enforced on this cluster:** the CNI is **Flannel**, which has no NetworkPolicy engine at all. Every `NetworkPolicy` object in this repo (across every namespace) is inert — `kubectl get networkpolicy` shows them and Flux reports them healthy, but nothing evaluates them, so traffic flows regardless of what they say. They're kept as documentation of intended traffic shape and would become real the moment Flannel is swapped for a policy-capable CNI (Calico, Cilium, etc.). Don't assume a `default-deny-all` in this repo is actually blocking anything today.
 
-## kgateway / Claude AI Gateways
+## AgentGateway / AI Gateways
 
-`apps/base/kgateway-system/` hosts a multi-gateway architecture for Claude API access with per-model gateways (Sonnet on 8091, Opus on 8092, Haiku on 8093). Each gateway has a hardcoded backend — the model cannot be overridden by the client. See `CLAUDE-ARCHITECTURE.md` in that directory for full details.
+`apps/base/agentgateway-system/` hosts the Gateway API and LLM routing stack (AgentGateway operator, backends, policies, and provider API key ExternalSecrets backed by Vault).
 
 ## Monitoring
 

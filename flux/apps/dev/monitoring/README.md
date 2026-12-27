@@ -15,7 +15,7 @@ This monitoring stack provides comprehensive observability for the Kubernetes cl
 
 ### Logging Stack
 - **Loki** - Log aggregation and storage
-- **Promtail** - Log collection agent (DaemonSet on all nodes)
+- **Grafana Alloy** - Log collection agent shipping pod logs to Loki
 - **Loki Gateway** - NGINX-based gateway for Loki API
 
 ### Access
@@ -57,7 +57,8 @@ flux/apps/dev/monitoring/
 ├── kustomization.yaml          # Main kustomization
 ├── kube-prometheus-stack/      # Prometheus stack config
 │   └── ks.yaml
-├── grafana/                    # Loki/Promtail config
+├── alloy/                      # Grafana Alloy log shipper
+├── grafana/                    # Loki, Tempo & datasources config
 │   └── ks.yaml
 ├── cluster-secrets/            # Cloudflare tunnel secrets
 │   └── ks.yaml
@@ -71,7 +72,7 @@ flux/apps/base/monitoring/
 │   └── ocirepository.yaml          # Chart source
 ├── grafana/
 │   ├── loki.yaml                   # Loki HelmRelease
-│   └── promtail.yaml               # Promtail HelmRelease
+│   └── datasources.yaml            # Grafana Loki & Tempo datasources
 └── cluster-secrets/
 ```
 
@@ -176,7 +177,7 @@ Loki uses **MinIO** for object storage within the cluster. This is suitable for 
 The monitoring stack is resource-intensive:
 - **Prometheus**: Memory usage grows with number of time series
 - **Loki**: Disk I/O intensive during log ingestion
-- **Promtail**: Runs on every node as a DaemonSet
+- **Grafana Alloy**: Discovers Kubernetes pods and ships logs to Loki gateway
 
 Monitor the monitoring stack itself!
 
@@ -222,8 +223,8 @@ Configure via the HelmRelease values.
 ### Loki Not Receiving Logs
 
 **Checklist**:
-1. Verify Promtail DaemonSet is running on all nodes
-2. Check Promtail logs for errors
+1. Verify Alloy pod is running in `monitoring`
+2. Check Alloy logs for errors (`kubectl -n monitoring logs -l app.kubernetes.io/name=alloy -c alloy`)
 3. Verify Loki gateway is accessible
 4. Check Loki logs for ingestion errors
 5. Verify MinIO is running and accessible
@@ -266,7 +267,7 @@ Important data to backup:
 
 - **Prometheus**: Single replica (StatefulSet)
 - **Loki**: Single replica (can be scaled for HA)
-- **Promtail**: DaemonSet (auto-scales with nodes)
+- **Grafana Alloy**: Deployment shipping pod logs to Loki
 - **Cloudflare Tunnel**: 2 replicas for HA
 
 ## Additional Resources
