@@ -40,7 +40,7 @@ Each service, operator, and sub-component has its own Flux `Kustomization` (`ks.
 
 ### Namespace Templates (`flux/infra/`)
 Namespaces are templated via Kustomize Components:
-- `namespace` — Restricted Pod Security Standard (app namespaces such as `authentik`, `databases`, `vault`)
+- `namespace` — Restricted Pod Security Standard (app namespaces such as `databases`, `vault`)
 - `namespace-privileged` — Privileged Pod Security Standard (system/storage/observability namespaces such as `longhorn-system`, `monitoring`, `storage`, `kube-ops`, `agentgateway-system`)
 
 ### Secrets Separation of Concerns
@@ -54,5 +54,8 @@ Namespaces are templated via Kustomize Components:
 - **Networking & Ingress**: MetalLB (`192.168.1.201-209`), AgentGateway (Gateway API), Cloudflare Tunnel (`cloudflared`)
 - **Storage & Databases**: Longhorn, SeaweedFS (S3), CloudNativePG (2-instance Postgres)
 - **Observability**: kube-prometheus-stack (Prometheus, Alertmanager, Grafana), Loki, Tempo, Grafana Alloy, OpenTelemetry Collector
-- **Identity**: Authentik
+- **Edge Auth & Private Access**: Cloudflare Access (Google IdP), Cloudflare WARP (`192.168.1.0/24`), Cloudflare Tunnel (`cloudflared`)
+- **Terraform (`terraform/cloudflare/`)**: Manages Cloudflare Access, Tunnel, WARP route, DNS CNAMEs, and cert-manager DNS-01 token with off-cluster Cloudflare R2 state (`home-cluster-tfstate`)
 - **Utilities**: Metrics Server, External Services (EndpointSlices)
+
+See [docs/cloudflare-zero-trust-and-secrets.md](docs/cloudflare-zero-trust-and-secrets.md) for the full Cloudflare Zero Trust, WARP, Vault, and 1Password architecture reference.
