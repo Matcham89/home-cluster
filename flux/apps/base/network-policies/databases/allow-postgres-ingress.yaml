@@ -17,9 +17,6 @@ spec:
               kubernetes.io/metadata.name: authentik
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: agentdesktop
-        - namespaceSelector:
-            matchLabels:
               kubernetes.io/metadata.name: rundeck
         - namespaceSelector:
             matchLabels:
