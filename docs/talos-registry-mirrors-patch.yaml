@@ -1,0 +1,31 @@
+# Talos Linux machine configuration patch for Artifact Keeper pull-through
+# OCI registry mirrors (first port of call = local LAN cache at 192.168.1.210:8080,
+# automatic fallback = upstream registry on any failure or cold boot).
+#
+# Apply to all control-plane nodes:
+#   for ip in 192.168.1.181 192.168.1.182 192.168.1.183; do
+#     talosctl -n "$ip" patch mc --patch @docs/talos-registry-mirrors-patch.yaml
+#   done
+machine:
+  registries:
+    mirrors:
+      docker.io:
+        endpoints:
+          - http://192.168.1.210:8080/v2/dockerhub-proxy
+          - https://registry-1.docker.io
+        overridePath: true
+      ghcr.io:
+        endpoints:
+          - http://192.168.1.210:8080/v2/ghcr-proxy
+          - https://ghcr.io
+        overridePath: true
+      quay.io:
+        endpoints:
+          - http://192.168.1.210:8080/v2/quay-proxy
+          - https://quay.io
+        overridePath: true
+      registry.k8s.io:
+        endpoints:
+          - http://192.168.1.210:8080/v2/registry-k8s-proxy
+          - https://registry.k8s.io
+        overridePath: true
