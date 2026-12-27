@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   # Renders every Kustomization and HelmRelease reachable from the Flux entrypoint
@@ -51,7 +52,38 @@ jobs:
 
       - name: Diff
         run: |
+          set -o pipefail
+          flate diff -p flux/clusters/dev --base "origin/${{ github.base_ref }}" -o github | tee /tmp/flate-diff.md
           {
-            echo '### Rendered diff'
-            flate diff -p flux/clusters/dev --base "origin/${{ github.base_ref }}" -o github
+            echo '### Rendered Flux Diff'
+            cat /tmp/flate-diff.md
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment Flux Diff on PR
+        if: github.event_name == 'pull_request' && always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          MARKER="<!-- flux-flate-diff -->"
+          {
+            echo "$MARKER"
+            echo "### Flux Rendered Diff (\`flate diff\`)"
+            echo ""
+            if [ -s /tmp/flate-diff.md ]; then
+              head -c 55000 /tmp/flate-diff.md
+            else
+              echo "_No rendered manifest or HelmRelease changes detected._"
+            fi
+          } > /tmp/pr-flux-diff.md
+
+          EXISTING_ID="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n 1 || true)"
+
+          if [ -n "$EXISTING_ID" ]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${EXISTING_ID}" \
+              -F body=@/tmp/pr-flux-diff.md >/dev/null
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              -F body=@/tmp/pr-flux-diff.md >/dev/null
+          fi

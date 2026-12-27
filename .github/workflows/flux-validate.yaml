@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: "Flux Validate"
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - flux/**
+      - scripts/**
+      - .github/workflows/flux-validate.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kustomize:
+    name: Kustomize & Schema Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Render flux/apps/dev and every referenced base path
+        run: |
+          set -euo pipefail
+          kubectl kustomize flux/apps/dev > /tmp/dev-overlay.yaml
+          count=0
+          for p in $(grep -E '^\s*path:\s*\./flux/' /tmp/dev-overlay.yaml | awk '{print $2}' | sort -u); do
+            echo "Validating $p"
+            kubectl kustomize "$p" >/dev/null
+            count=$((count + 1))
+          done
+          echo "Validated flux/apps/dev and ${count} referenced base Kustomizations."
+
+      - name: Check for dangling dependsOn references
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sys, yaml
+          docs = [d for d in yaml.safe_load_all(open("/tmp/dev-overlay.yaml")) if isinstance(d, dict)]
+          ks_set = set()
+          for d in docs:
+              if d.get("kind") == "Kustomization" and d.get("apiVersion", "").startswith("kustomize.toolkit.fluxcd.io/"):
+                  ns = d.get("metadata", {}).get("namespace", "flux-system")
+                  name = d.get("metadata", {}).get("name")
+                  ks_set.add((ns, name))
+          missing = []
+          for d in docs:
+              if d.get("kind") == "Kustomization" and d.get("apiVersion", "").startswith("kustomize.toolkit.fluxcd.io/"):
+                  ns = d.get("metadata", {}).get("namespace", "flux-system")
+                  name = d.get("metadata", {}).get("name")
+                  for dep in d.get("spec", {}).get("dependsOn") or []:
+                      dep_ns = dep.get("namespace") or ns
+                      dep_name = dep.get("name")
+                      if (dep_ns, dep_name) not in ks_set:
+                          missing.append(f"{ns}/{name} -> {dep_ns}/{dep_name}")
+          if missing:
+              print("ERROR: Dangling Flux Kustomization dependsOn references found:")
+              for m in missing:
+                  print("  -", m)
+              sys.exit(1)
+          print(f"OK: all dependsOn references valid across {len(ks_set)} Kustomizations.")
+          PY
+
+  kyverno:
+    name: Kyverno Policy Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Kyverno CLI
+        run: |
+          set -euo pipefail
+          KYVERNO_VERSION="v1.20.0"
+          curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" -o /tmp/kyverno.tar.gz
+          tar -xzf /tmp/kyverno.tar.gz -C /tmp kyverno
+          sudo install -m 0755 /tmp/kyverno /usr/local/bin/kyverno
+          kyverno version
+
+      - name: Run offline Kyverno policy tests
+        run: kyverno test flux/apps/base/kyverno/policies/tests
+
+  hygiene:
+    name: Scripts & Secret Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate Bash scripts
+        run: |
+          set -euo pipefail
+          for f in scripts/*.sh; do
+            [ -f "$f" ] || continue
+            echo "Checking $f"
+            bash -n "$f"
+          done
+
+      - name: Secret leak guard
+        run: |
+          set -euo pipefail
+          bad_files="$(git ls-files | grep -E '(^|/)(secrets\.yaml|talosconfig|kubeconfig|.*\.kubeconfig|.*\.tfstate(\.backup)?|.*\.tfvars|keys\.txt|.*\.agekey)$' || true)"
+          if [ -n "$bad_files" ]; then
+            echo "FAIL: forbidden secret/state files tracked in Git:"
+            echo "$bad_files"
+            exit 1
+          fi
+          if git grep -nE 'BEGIN [A-Z0-9 ]*PRIVATE KEY|AGE-SECRET-KEY-' -- ':!deprecated/**' ':!.github/workflows/flux-validate.yaml'; then
+            echo "FAIL: possible private key material found in tracked files"
+            exit 1
+          fi
+          echo "OK: zero secret files or private keys tracked in Git."
