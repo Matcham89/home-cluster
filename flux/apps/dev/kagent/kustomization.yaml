@@ -4,7 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: kagent
 components:
-  # Privileged PSS: substrate worker pool launches gVisor sandbox pods (ateom-gvisor)
+  # Privileged PSS: substrate worker pool launches gVisor sandbox pods
   # which require elevated capabilities that the baseline/restricted profiles reject.
   - ../../../infra/namespace-privileged
 
@@ -14,11 +14,10 @@ resources:
   - ./limit-ranges/ks.yaml
   - ./network-policies/ks.yaml
   - ./secrets/ks.yaml
-  - ./oauth2-proxy/ks.yaml
-  - ./providers/ks.yaml
-  - ./mcps/ks.yaml
-  - ./agents/ks.yaml
-  - ./github-webhook-receiver/ks.yaml
-  - ./agent-sandbox/ks.yaml
-  # DISABLED - hermes AgentHarness not yet working, see agent-harnesses/ks.yaml
+  # Legacy kagent.dev/v1alpha2 manifests (pre-v1.x) — disabled until migrated to api.kagent.dev:
+  # - ./providers/ks.yaml
+  # - ./mcps/ks.yaml
+  # - ./agents/ks.yaml
+  # - ./github-webhook-receiver/ks.yaml
+  # - ./agent-sandbox/ks.yaml
   # - ./agent-harnesses/ks.yaml

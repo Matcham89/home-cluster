@@ -3,29 +3,27 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: kagent
-
 spec:
   interval: 1m0s
   url: oci://ghcr.io/kagent-dev/kagent/helm/kagent
   ref:
     # renovate: datasource=github-releases depName=kagent-dev/kagent
-    tag: 0.10.0-rc3
+    tag: 1.1.1
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
   name: kagent
-
 spec:
   interval: 1m0s
   releaseName: kagent
   chartRef:
     kind: OCIRepository
     name: kagent
-  # WorkerPool CRD (ate.dev/v1alpha1) is required to render the
-  # substrateWorkerPool template — gate the helm upgrade on substrate-crds.
   dependsOn:
-    - name: substrate-crds
+    - name: kagent-crds
+      namespace: kagent
+    - name: substrate
       namespace: ate-system
   install:
     strategy:
@@ -37,103 +35,42 @@ spec:
       name: RetryOnFailure
     cleanupOnFail: true
     timeout: 10m
-  # Note: Kubernetes 1.34+ has stricter label validation that rejects '+' in labels
-  # Fixed by enabling DisableChartDigestTracking feature gate in helm-controller
-  # See: https://github.com/fluxcd/flux2/issues/4910
   values:
-    default: anthropic
-    revisionHistoryLimit: 2
-    substrateWorkerPool:
-      create: true
-      replicas: 6
-      # ateom-gvisor is a SUBSTRATE component — tag must match the substrate
-      # chart version (0.0.21), not the kagent version. v0.9.7 does not exist.
-      ateomImage: ghcr.io/kagent-dev/substrate/ateom-gvisor:v0.0.21
-
-    # Override default resource limits to prevent CPU throttling
-    # CPU limits removed - CPU is compressible, requests provide sufficient scheduling protection
-    resources:
-      limits:
-        memory: 2Gi
-      requests:
-        cpu: 100m
-        memory: 256Mi
-
-    securityContext:
-      capabilities:
-        drop:
-          - ALL
-      readOnlyRootFilesystem: false
-      runAsNonRoot: true
-      runAsUser: 1000
-    podSecurityContext:
-      fsGroup: 1000
+    config:
+      server:
+        grpcReflection: true
+      substrate:
+        apiEndpoint: dns:///api.ate-system.svc:443
+        routerUrl: https://atenet-router.ate-system.svc:443
     controller:
+      substrateClientCertificate:
+        enabled: true
       resources:
-        limits:
-          memory: 512Mi
         requests:
           cpu: 100m
           memory: 128Mi
-      service:
-        appProtocol: kgateway.dev/mcp
-      substrate:
-        enabled: true
-        ateApiEndpoint: "dns:///api.ate-system.svc:443"
-        ateApiInsecure: true
-        # A runsc pin (runscAMD64URL/SHA256, nightly 2026-06-02) was set here
-        # previously to work around an amd64 gVisor checkpoint/restore bug in
-        # OpenClaw's node.js actor (docs/substrate-openclaw-talos.md). Verified
-        # removed as dead: neither this kagent chart (0.10.0-rc3) nor its bundled
-        # `charts/substrate` subchart (gated behind `substrate.enabled: false`,
-        # never rendered) has any template referencing runscAMD64URL/SHA64 — the
-        # value silently did nothing on every install/upgrade since at least this
-        # chart version. The gVisor build actually in effect today comes from the
-        # separately-deployed `flux/apps/base/substrate` chart's default
-        # SandboxConfig (`gvisor-default`), currently release `20260803`, which
-        # has not been re-tested against OpenClaw's node.js restore path. If
-        # OpenClaw hits `inconsistent private memory files on restore` again, see
-        # docs/substrate-bootstrap-requirements.md §7b for the real override
-        # mechanism (SandboxConfig spec.assets, not a Helm value).
-
-    agents:
-      k8s-agent:
-        enabled: true
-      kgateway-agent:
-        enabled: true
-      istio-agent:
-        enabled: false
-      promql-agent:
-        enabled: true
-      observability-agent:
-        enabled: true
-      argo-rollouts-agent:
-        enabled: false
-      helm-agent:
-        enabled: true
-      cilium-policy-agent:
-        enabled: false
-      cilium-manager-agent:
-        enabled: false
-      cilium-debug-agent:
-        enabled: false
-
-    # ==============================================================================
-    # OBSERVABILITY
-    # ==============================================================================
-
-    otel:
-      tracing:
-        enabled: true
-        exporter:
-          otlp:
-            endpoint: http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317
-            timeout: 15
-            insecure: true
-      logging:
-        enabled: true
-        exporter:
-          otlp:
-            endpoint: http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317
-            timeout: 15
-            insecure: true
+        limits:
+          memory: 512Mi
+    database:
+      postgres:
+        clientCertificate:
+          enabled: false
+    substrateWorkerPool:
+      create: true
+      replicas: 2
+      workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0
+    harnesses:
+      enabled: true
+    examples:
+      enabled: true
+    ui:
+      externalUrl: https://kagent.kubegit.com
+    providers:
+      default: anthropic
+      anthropic:
+        apiKeySecretRef: kagent-anthropic
+        apiKeySecretKey: ANTHROPIC_API_KEY
+    kagent-tools:
+      tools:
+        prometheus:
+          url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090

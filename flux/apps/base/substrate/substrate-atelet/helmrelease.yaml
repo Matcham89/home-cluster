@@ -1,0 +1,47 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: substrate-atelet
+spec:
+  interval: 1m0s
+  url: oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet
+  ref:
+    # renovate: datasource=github-releases depName=kagent-dev/substrate extractVersion=^v(?<version>.*)$
+    tag: 1.1.0
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate-atelet
+spec:
+  interval: 1m0s
+  releaseName: substrate-atelet
+  chartRef:
+    kind: OCIRepository
+    name: substrate-atelet
+  dependsOn:
+    - name: substrate-crds
+      namespace: ate-system
+    - name: substrate-podcert
+      namespace: podcertificate-controller-system
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+    timeout: 10m
+  upgrade:
+    cleanupOnFail: true
+    timeout: 10m
+  values:
+    objectStore:
+      backend: s3
+      credentialsSecret: kagent-rustfs-credentials
+      endpoint: http://rustfs.ate-system.svc:9000
+      pathStyle: true
+      region: us-east-1
+    preview:
+      - PerTemplateSnapshotLocation
+      - GoldenEgressPolicy
+    otel:
+      endpoint: http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317

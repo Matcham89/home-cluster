@@ -15,3 +15,13 @@ spec:
   owner: postgres
   cluster:
     name: postgres-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: kagent
+spec:
+  name: kagent
+  owner: postgres
+  cluster:
+    name: postgres-cluster

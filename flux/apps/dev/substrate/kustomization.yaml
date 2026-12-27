@@ -4,11 +4,13 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: ate-system
 components:
-  # Privileged PSS: substrate worker pool launches gVisor sandbox pods (ateom-gvisor)
-  # which require elevated capabilities that the baseline/restricted profiles reject.
+  # Privileged PSS: substrate worker pool & atelet require elevated capabilities
+  # that the baseline/restricted profiles reject.
   - ../../../infra/namespace-privileged
-
 
 resources:
   - ./substrate-crds/ks.yaml
+  - ./substrate-podcert/ks.yaml
+  - ./secrets/ks.yaml
+  - ./substrate-atelet/ks.yaml
   - ./substrate-operator/ks.yaml
