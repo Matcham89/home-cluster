@@ -84,7 +84,7 @@ jobs:
       - name: Install Kyverno CLI
         run: |
           set -euo pipefail
-          KYVERNO_VERSION="v1.13.4"
+          KYVERNO_VERSION="v1.20.0"
           curl -fsSL "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/kyverno-cli_${KYVERNO_VERSION}_linux_x86_64.tar.gz" -o /tmp/kyverno.tar.gz
           tar -xzf /tmp/kyverno.tar.gz -C /tmp kyverno
           sudo install -m 0755 /tmp/kyverno /usr/local/bin/kyverno
