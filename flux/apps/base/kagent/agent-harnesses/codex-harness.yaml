@@ -24,7 +24,7 @@ metadata:
 spec:
   description: General cluster assistant running on the Codex harness with KAgent, Kubernetes, and Helm tools
   modelConfig:
-    name: codex-openai-responses
+    name: openai-gpt-4-1-mini-responses
   systemPrompt: |
     You are a Kubernetes, Helm, and KAgent platform assistant running on the Codex harness.
     Use the available KAgent API, Kubernetes, and Helm MCP tools to inspect and manage cluster resources.

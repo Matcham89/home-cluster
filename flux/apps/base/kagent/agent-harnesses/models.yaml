@@ -4,7 +4,7 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: claude-anthropic
+  name: anthropic-claude-haiku-4-5
   namespace: kagent
 spec:
   provider: Anthropic
@@ -17,7 +17,7 @@ spec:
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: codex-openai-responses
+  name: openai-gpt-4-1-mini-responses
   namespace: kagent
 spec:
   provider: OpenAI
