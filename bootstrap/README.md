@@ -30,7 +30,7 @@ HashiCorp Vault is the only in-cluster external secret backend (Bitwarden and th
 - **Vault**: Runs in standalone persistent mode on Longhorn (`flux/apps/base/vault/app/helmrelease.yaml`).
 - **External Secrets Operator**: Uses `ClusterSecretStore/vault` (`flux/apps/base/kube-ops/external-secrets/store/clustersecretstore.yaml`) pointing at `http://vault.vault.svc:8200` (KV v2 mount `secret`).
 - **Bootstrap secret**: `kube-ops/vault-token` (key `token`) is the only initial cluster secret required. Store the scoped read-only ESO token in 1Password (`Talos-Admin` vault, item `kubegit-vault-eso-token`, field `token`).
-- **Application secrets**: Stored in the **`Home Cluster Flux`** 1Password vault using 1-to-1 item titles matching each Vault KV v2 path (e.g. `databases/authentik`, `storage/seaweedfs-s3`, `cloudflare/tunnel-token`), and synced into HashiCorp Vault via `./scripts/sync-vault-secrets.sh` (use `--generate` on first bootstrap to generate fresh internal passwords/keys).
+- **Application secrets**: Stored in the **`Home Cluster Flux`** 1Password vault using 1-to-1 item titles matching each Vault KV v2 path (e.g. `databases/authentik`, `storage/seaweedfs-s3`, `cloudflare/tunnel-token`), and populated into HashiCorp Vault under `secret/<path>`.
 - Keep Vault unseal keys, root tokens, and backups in 1Password — never in Git.
 
 The store cannot become `Ready` until Vault is unsealed and `kube-ops/vault-token` exists.
