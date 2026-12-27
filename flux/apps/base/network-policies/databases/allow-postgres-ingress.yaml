@@ -1,5 +1,5 @@
 ---
-# Allow app namespaces and CNPG operator to reach postgres on 5432
+# Allow PostgreSQL ingress only from applications that use the shared CNPG cluster
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -12,9 +12,6 @@ spec:
     - Ingress
   ingress:
     - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: authentik
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: monitoring

@@ -91,27 +91,17 @@ spec:
       grafana.ini:
         server:
           root_url: "https://grafana.kubegit.com/"
+        users:
+          auto_assign_org: true
+          auto_assign_org_role: Admin
         auth:
-          signout_redirect_url: "https://authentik.kubegit.com/application/o/grafana-kubegit-com/end-session/"
-          oauth_auto_login: true
-        auth.generic_oauth:
-          name: authentik
+          disable_login_form: true
+          signout_redirect_url: "https://kubegit.cloudflareaccess.com/cdn-cgi/access/logout"
+        auth.proxy:
           enabled: true
-          allow_sign_up: true
-          client_id: $__file{/etc/secrets/auth_generic_oauth/client_id}
-          client_secret: $__file{/etc/secrets/auth_generic_oauth/client_secret}
-          scopes: "openid profile email"
-          auth_url: "https://authentik.kubegit.com/application/o/authorize/"
-          token_url: "https://authentik.kubegit.com/application/o/token/"
-          api_url: "https://authentik.kubegit.com/application/o/userinfo/"
-          # Optionally map user groups to Grafana roles
-          role_attribute_path: contains(groups, 'Grafana Admins') && 'Admin' || contains(groups, 'Grafana Editors') && 'Editor' || 'Viewer'
-      extraSecretMounts:
-        - name: auth-generic-oauth-secret-mount
-          secretName: auth-generic-oauth-secret
-          defaultMode: 0440
-          mountPath: /etc/secrets/auth_generic_oauth
-          readOnly: true
+          header_name: Cf-Access-Authenticated-User-Email
+          header_property: email
+          auto_sign_up: true
       service:
         type: LoadBalancer
         loadBalancerIP: "192.168.1.209"
