@@ -73,5 +73,10 @@ locals {
       subdomain = "kagent"
       hostname  = "kagent.${var.domain}"
     }
+    artifacts = {
+      name      = "Artifact Keeper"
+      subdomain = "artifacts"
+      hostname  = "artifacts.${var.domain}"
+    }
   }
 }

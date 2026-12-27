@@ -1,0 +1,103 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: artifact-keeper
+spec:
+  interval: 1h
+  url: oci://ghcr.io/artifact-keeper/charts/artifact-keeper
+  ref:
+    # renovate: datasource=github-releases depName=artifact-keeper/artifact-keeper-iac extractVersion=^artifact-keeper-(?<version>.*)$
+    tag: 1.9.55
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: artifact-keeper
+spec:
+  interval: 1h
+  releaseName: artifact-keeper
+  chartRef:
+    kind: OCIRepository
+    name: artifact-keeper
+  install:
+    createNamespace: true
+    remediation:
+      retries: 3
+    timeout: 10m
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+    timeout: 10m
+  values:
+    global:
+      storageClass: longhorn
+    backend:
+      strategy:
+        type: RollingUpdate
+      persistence:
+        enabled: false
+      scanWorkspace:
+        enabled: false
+      env:
+        ENVIRONMENT: "production"
+        STORAGE_BACKEND: "s3"
+        S3_BUCKET: "artifact-keeper"
+        S3_REGION: "us-east-1"
+        S3_ENDPOINT: "http://seaweedfs-s3.storage.svc.cluster.local:8333"
+        S3_INSECURE_TLS: "true"
+        S3_REDIRECT_DOWNLOADS: "false"
+        CORS_ORIGINS: "https://artifacts.kubegit.com"
+        OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317"
+      environmentSecrets:
+        - name: ADMIN_PASSWORD
+          secretKeyRef:
+            name: artifact-keeper-secrets
+            key: ADMIN_PASSWORD
+        - name: S3_ACCESS_KEY_ID
+          secretKeyRef:
+            name: artifact-keeper-s3
+            key: AWS_ACCESS_KEY_ID
+        - name: S3_SECRET_ACCESS_KEY
+          secretKeyRef:
+            name: artifact-keeper-s3
+            key: AWS_SECRET_ACCESS_KEY
+    web:
+      enforceHttps: true
+    postgres:
+      enabled: false
+    externalDatabase:
+      existingSecret: artifact-keeper-secrets
+      existingSecretKey: DATABASE_URL
+    opensearch:
+      enabled: false
+    trivy:
+      enabled: false
+    scannerAdapter:
+      enabled: false
+    dependencyTrack:
+      enabled: false
+    imageBuilder:
+      enabled: false
+    ingress:
+      enabled: false
+    networkPolicy:
+      enabled: false
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: ingress-gateway
+          namespace: ingress
+          sectionName: http
+      hostnames:
+        - artifacts.kubegit.com
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+    secrets:
+      existingSecret: artifact-keeper-secrets
+      generate: false
+      migrationEncryptionKeyEnabled: true
+      webhookSecretKeyEnabled: true
+      ssoEncryptionKeyEnabled: true

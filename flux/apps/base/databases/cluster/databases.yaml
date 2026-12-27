@@ -25,3 +25,13 @@ spec:
   owner: postgres
   cluster:
     name: postgres-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: artifact-registry
+spec:
+  name: artifact_registry
+  owner: artifact_keeper
+  cluster:
+    name: postgres-cluster

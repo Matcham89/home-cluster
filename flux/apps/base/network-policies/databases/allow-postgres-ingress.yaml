@@ -24,6 +24,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: kagent
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: artifact-keeper
       ports:
         - port: 5432
           protocol: TCP
