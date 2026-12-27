@@ -9,7 +9,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   interval: 1h
-  path: ./flux/apps/base/substrate/substate-crds
+  path: ./flux/apps/base/substrate/substrate-crds
   sourceRef:
     kind: GitRepository
     name: flux-system

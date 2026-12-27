@@ -25,9 +25,9 @@ spec:
               - name: X-Forwarded-Proto
                 value: "https"
       timeouts:
-        request: 30s
-        backendRequest: 30s
+        request: "0s"
+        backendRequest: "0s"
       backendRefs:
-        - name: oauth2-proxy
+        - name: kagent-ui
           namespace: kagent
-          port: 4180
+          port: 8080

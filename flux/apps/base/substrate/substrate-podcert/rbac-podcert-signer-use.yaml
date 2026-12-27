@@ -39,6 +39,9 @@ subjects:
     name: ate-controller
     namespace: ate-system
   - kind: ServiceAccount
+    name: ate-idp-server
+    namespace: ate-system
+  - kind: ServiceAccount
     name: atenet-egress
     namespace: ate-system
   - kind: ServiceAccount
@@ -47,3 +50,12 @@ subjects:
   - kind: ServiceAccount
     name: atelet
     namespace: ate-system
+  - kind: ServiceAccount
+    name: k8s-credential-provider
+    namespace: ate-system
+  - kind: ServiceAccount
+    name: kagent-controller
+    namespace: kagent
+  - kind: ServiceAccount
+    name: kagent-default
+    namespace: kagent

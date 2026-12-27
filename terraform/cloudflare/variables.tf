@@ -68,5 +68,10 @@ locals {
       subdomain = "agentgateway"
       hostname  = "agentgateway.${var.domain}"
     }
+    kagent = {
+      name      = "KAgent"
+      subdomain = "kagent"
+      hostname  = "kagent.${var.domain}"
+    }
   }
 }

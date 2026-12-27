@@ -3,14 +3,13 @@ apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
   name: substrate
-
 spec:
   interval: 1m0s
   url: oci://ghcr.io/kagent-dev/substrate/helm/substrate
   ref:
     # renovate: datasource=github-releases depName=kagent-dev/substrate extractVersion=^v(?<version>.*)$
-    # NOTE: chart tags are published WITHOUT the v prefix (0.0.9, not v0.0.9)
-    tag: 0.0.9
+    # NOTE: chart tags are published WITHOUT the v prefix (1.1.0, not v1.1.0)
+    tag: 1.1.0
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -22,34 +21,57 @@ spec:
   chartRef:
     kind: OCIRepository
     name: substrate
+  dependsOn:
+    - name: substrate-crds
+      namespace: ate-system
+    - name: substrate-atelet
+      namespace: ate-system
   install:
     createNamespace: true
     remediation:
       retries: 3
     timeout: 15m
   upgrade:
+    cleanupOnFail: true
     timeout: 15m
-  # Announce stable per-pod DNS names on the cluster bus instead of pod IPs.
-  # Without this, a full-cluster restart (e.g. power outage) gives every pod a
-  # new IP while nodes.conf still holds the old ones -> cluster_state:fail and
-  # manual CLUSTER MEET surgery. With hostname announcement, nodes re-resolve
-  # each other via headless-service DNS and the cluster reforms on its own.
+  valuesFrom:
+    - kind: Secret
+      name: kagent-rustfs-credentials
+      valuesKey: AWS_ACCESS_KEY_ID
+      targetPath: rustfs.accessKey
+    - kind: Secret
+      name: kagent-rustfs-credentials
+      valuesKey: AWS_SECRET_ACCESS_KEY
+      targetPath: rustfs.secretKey
+  values:
+    atelet:
+      enabled: false
+    ateApi:
+      authorization:
+        bootstrapOwners:
+          - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+          - system:serviceaccount:ate-system:ate-client
+    atenetEgress:
+      serviceDNSHostname: "*.kagent.svc"
+    atenetRouter:
+      ingressAllowedSPIFFEIDs:
+        - spiffe://cluster.local/ns/kagent/sa/kagent-controller
+    credentialProvider:
+      namespacePolicies:
+        - allowedNamespaces:
+            - kagent
+          atespace: kagent
+    postgres:
+      clientCertificates:
+        enabled: false
+    preview:
+      - PerTemplateSnapshotLocation
+      - GoldenEgressPolicy
+    otel:
+      endpoint: http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317
   postRenderers:
     - kustomize:
         patches:
-          - target:
-              kind: StatefulSet
-              name: valkey-cluster
-            patch: |-
-              - op: replace
-                path: /spec/template/spec/containers/0/command
-                value:
-                  - sh
-                  - -c
-                  - >-
-                    exec valkey-server /etc/valkey/valkey.conf
-                    --cluster-announce-hostname "$(hostname).valkey-cluster-service.ate-system.svc.cluster.local"
-                    --cluster-preferred-endpoint-type hostname
           # rustfs mounts an RWO Longhorn volume; RollingUpdate deadlocks on
           # Multi-Attach after node restarts (new pod can't attach while the
           # old pod still holds the volume). Recreate kills old pod first.

@@ -10,6 +10,11 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: substrate-crds
+    - name: substrate-podcert
+    - name: substrate-secrets
+    - name: substrate-atelet
+    - name: databases-cluster
+      namespace: databases
   interval: 1h
   path: ./flux/apps/base/substrate/substrate-operator
   sourceRef:
