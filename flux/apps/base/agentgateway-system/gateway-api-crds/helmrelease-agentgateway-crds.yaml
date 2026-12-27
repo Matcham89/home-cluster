@@ -29,7 +29,3 @@ spec:
       name: RetryOnFailure
     cleanupOnFail: true
     timeout: 5m
-  values:
-    controller:
-      image:
-        pullPolicy: Always
