@@ -1,0 +1,29 @@
+---
+# ModelConfigs for the migrated harnesses (api.kagent.dev/v1alpha3).
+# Backed by ExternalSecrets kagent-anthropic and kagent-openai in namespace kagent.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: claude-anthropic
+  namespace: kagent
+spec:
+  provider: Anthropic
+  model: claude-haiku-4-5
+  apiKeySecret: kagent-anthropic
+  apiKeySecretKey: ANTHROPIC_API_KEY
+  stream: true
+---
+# The Codex harness requires OpenAI with apiFormat: responses.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: codex-openai-responses
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: gpt-4.1-mini
+  apiKeySecret: kagent-openai
+  apiKeySecretKey: OPENAI_API_KEY
+  stream: true
+  openAI:
+    apiFormat: responses
