@@ -5,6 +5,11 @@ repo_url: https://github.com/Matcham89/home-cluster
 repo_name: Matcham89/home-cluster
 edit_uri: edit/main/docs/
 
+exclude_docs: |
+  substrate-*.md
+  2026-08-27-*.md
+  PROPOSAL-*.md
+
 theme:
   name: material
   palette:
