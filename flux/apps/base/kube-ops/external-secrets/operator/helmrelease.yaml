@@ -36,8 +36,3 @@ spec:
     # Keep the optional Bitwarden provider server off; Vault is the only backend.
     bitwarden-sdk-server:
       enabled: false
-    certManager:
-      enabled: true
-      issuer:
-        name: selfsigned
-        kind: ClusterIssuer
