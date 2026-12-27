@@ -5,19 +5,42 @@ Welcome to the **Home Cluster** documentation site — compiled automatically fr
 ## Platform Overview
 
 ```mermaid
-flowchart LR
-  User["Engineer / Browser"] -->|Google Auth| CF["Cloudflare Access\n(kubegit-admin-google)"]
-  User -->|WARP 192.168.1.0/24| Tunnel
-  CF --> Tunnel["Cloudflare Tunnel\n(home.kubegit.com)"]
-  Tunnel --> GW["AgentGateway\n(192.168.1.201)"]
-  GW --> Grafana["Grafana\n(auth.proxy)"]
-  GW --> FluxUI["Flux Web UI\n(Anonymous)"]
-  GW --> Longhorn["Longhorn UI"]
-  GW --> AGW["AgentGateway UI"]
+%%{init: {'themeVariables': { 'fontSize': '16px' }, 'flowchart': { 'nodeSpacing': 40, 'rankSpacing': 55, 'padding': 16 }}}%%
+flowchart TB
+  User["Engineer / Browser"]
 
-  OP["1Password\n(Talos-Admin + Home Cluster Flux)"] -.->|Out-of-band push| Vault["HashiCorp Vault\n(Longhorn PVC)"]
-  Vault --> ESO["External Secrets Operator\n(ClusterSecretStore/vault)"]
-  R2["Cloudflare R2\n(home-cluster-tfstate)"] <--> TF["Terraform\n(GitHub Actions CI/CD)"]
+  subgraph CF["Cloudflare Zero Trust Edge"]
+    direction LR
+    Access["Cloudflare Access\n(Google IdP · cjmatcham@gmail.com)"]
+    WARP["Cloudflare WARP\n(Private Route: 192.168.1.0/24)"]
+    Tunnel["Cloudflare Tunnel\n(home.kubegit.com)"]
+    Access --> Tunnel
+    WARP --> Tunnel
+  end
+
+  subgraph Cluster["Talos Kubernetes Cluster (kubegit · 3 Nodes)"]
+    direction TB
+    GW["AgentGateway Ingress\n(MetalLB 192.168.1.201)"]
+    subgraph Apps["Exposed Web UIs"]
+      direction LR
+      Grafana["Grafana\n(auth.proxy)"]
+      FluxUI["Flux Web UI\n(Anonymous)"]
+      Longhorn["Longhorn UI"]
+      AGW["AgentGateway UI"]
+    end
+    GW --> Apps
+  end
+
+  subgraph Secrets["Secrets & IaC Plane"]
+    direction LR
+    OP["1Password\n(Talos-Admin + Home Cluster Flux)"] -.->|Out-of-band push| Vault["HashiCorp Vault\n(Longhorn PVC)"]
+    Vault --> ESO["External Secrets Operator\n(ClusterSecretStore/vault)"]
+    R2["Cloudflare R2\n(home-cluster-tfstate)"] <--> TF["Terraform\n(GitHub Actions CI/CD)"]
+  end
+
+  User -->|HTTPS| Access
+  User -->|Private LAN| WARP
+  Tunnel --> GW
 ```
 
 ## Quick Links
