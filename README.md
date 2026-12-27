@@ -1,91 +1,58 @@
 # home-cluster
 
-test
-GitOps repository for Kubernetes home cluster managed by Flux.
+Flux CD v2 GitOps repository for a 3-node bare-metal [Talos Linux](https://www.talos.dev/) Kubernetes home cluster (`kubegit`).
 
-## What is Flux?
+Git is the source of truth: Flux reconciles the cluster from `main`, and no secrets are stored in this repository.
 
-Flux is a GitOps operator that automatically syncs this Git repository to the Kubernetes cluster. Changes committed to this repo are automatically applied to the cluster. The cluster state is defined declaratively in Git - the single source of truth.
+## Quick Start
 
-<https://fluxcd.io>
+1. Connect your workstation to the Talos cluster via [`home-cluster-talos-config`](https://github.com/Matcham89/home-cluster-talos-config):
+   ```bash
+   ./cluster.sh connect
+   ```
+2. Bootstrap Flux Operator, `FluxInstance`, and the Vault ESO token (fetched via 1Password CLI):
+   ```bash
+   ./scripts/deploy.sh
+   ```
 
-## Structure
+See [bootstrap/README.md](bootstrap/README.md) for full bootstrap and disaster-recovery instructions.
+
+## Repository Layout
 
 ```
 flux/
-├── clusters/dev/          # Cluster-specific config
+├── clusters/dev/          # Flux entrypoint (FluxInstance + root cluster-apps Kustomization)
 ├── apps/
-    ├── base/              # Base app configurations
-    └── dev/               # Dev environment overlays
-bootstrap/                 # Flux installation instructions
+│   ├── base/              # Shared Kubernetes manifests (HelmReleases, policies, workloads)
+│   └── dev/               # Environment Flux Kustomizations (ks.yaml)
+└── infra/                 # Reusable Kustomize namespace components (restricted / privileged)
+scripts/                   # Operational & bootstrap scripts (deploy.sh)
+bootstrap/                 # Cluster bootstrap and Vault runbook
+terraform/                 # Out-of-cluster Terraform configuration
+docs/                      # Architecture and troubleshooting notes
+deprecated/                # Retired workloads kept for reference (never reconciled by Flux)
 ```
 
 ## Architecture
 
-### Kustomization per Resource
+### Granular Flux Kustomizations
+Each service, operator, and sub-component has its own Flux `Kustomization` (`ks.yaml`) with explicit `dependsOn` ordering, health checks, and pruning.
 
-Each service, operator, and configuration has its own Flux Kustomization (ks.yaml). This provides:
+### Namespace Templates (`flux/infra/`)
+Namespaces are templated via Kustomize Components:
+- `namespace` — Restricted Pod Security Standard (app namespaces such as `authentik`, `databases`, `vault`)
+- `namespace-privileged` — Privileged Pod Security Standard (system/storage/observability namespaces such as `longhorn-system`, `monitoring`, `storage`, `kube-ops`, `agentgateway-system`)
 
-- **Granular control** - Each component reconciles independently
-- **Isolation** - Failures in one component don't block others
-- **Observability** - Clear visibility into each component's sync status
-- **Dependency management** - Explicit ordering with `dependsOn` when needed
+### Secrets Separation of Concerns
+- **1Password (`Talos-Admin` + `Home Cluster Flux`)**: Engineer-facing source of truth (never connected to the cluster).
+- **HashiCorp Vault (`vault/vault-0`)**: In-cluster runtime store backed by Longhorn; External Secrets Operator (`ClusterSecretStore/vault`) reads from `secret/<domain>/<name>` using a scoped read-only token (`kube-ops/vault-token`).
 
-For example, cert-manager has separate kustomizations for the operator and its configuration, ensuring the operator is ready before applying certificates.
+## Deployed Stack
 
-### Namespace Templates
-
-Namespaces are templated in `flux/infra/` and consumed by apps in `flux/apps/dev/` using Kustomize components. Each app's kustomization sets the namespace name and includes the appropriate template.
-
-**Available Templates:**
-
-- `namespace` / `namespace-istio-enabled` - Istio ambient mode with gateway access
-- `namespace-privileged` - Privileged pod security standard
-- `namespace-istio-privileged` - Istio ambient mode + privileged security
-
-**Example:**
-
-```yaml
-namespace: kube-ops
-components:
-  - ../../../infra/namespace-privileged
-```
-
-This DRY approach centralizes namespace configuration - security policies, Istio labels, and annotations are managed in one place.
-
-## Deployed Applications
-
-### Infrastructure
-
-- **Flux System** - GitOps operator
-- **Longhorn** - Distributed storage
-- **Cert Manager** - Certificate management
-- **MetalLB** - Load balancer (192.168.1.201-209)
-- **Metrics Server** - Resource metrics
-
-### Service Mesh & Gateway
-
-- **Istio** - Service mesh
-- **Istio Gateway** - Ingress gateway
-- **Kiali** - Service mesh observability
-
-### Database
-
-- **CNPG** - CloudNativePG operator
-
-### Auth & Identity
-
-- **Authentik** - Identity provider
-
-### Monitoring
-
-- **Kube Prometheus Stack** - Monitoring and alerting
-
-### ML/AI
-
-- **KAgent** - AI agent platform
-- **Agent Substrate** (`kagent-dev/substrate`) - sandboxed actor runtime backing KAgent's WorkerPools. Has non-obvious, non-GitOps bootstrap requirements (CA/JWT secrets, RBAC) — see [docs/substrate-bootstrap-requirements.md](docs/substrate-bootstrap-requirements.md) before touching it.
-
-## Quick Start
-
-See [bootstrap/README.md](bootstrap/README.md) for installation instructions.
+- **GitOps & Policy**: Flux CD (`v2.10.2`), Flux Operator (Web UI), Kyverno (image tag & privileged-pod enforcement)
+- **Secrets & TLS**: HashiCorp Vault (standalone persistent), External Secrets Operator, Cert-Manager
+- **Networking & Ingress**: MetalLB (`192.168.1.201-209`), AgentGateway (Gateway API), Cloudflare Tunnel (`cloudflared`)
+- **Storage & Databases**: Longhorn, SeaweedFS (S3), CloudNativePG (2-instance Postgres)
+- **Observability**: kube-prometheus-stack (Prometheus, Alertmanager, Grafana), Loki, Tempo, Grafana Alloy, OpenTelemetry Collector
+- **Identity**: Authentik
+- **Utilities**: Metrics Server, External Services (EndpointSlices)

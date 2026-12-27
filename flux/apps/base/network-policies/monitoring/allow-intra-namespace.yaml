@@ -1,6 +1,6 @@
 ---
 # Allow all traffic between pods within the monitoring namespace.
-# Covers: Grafana→Prometheus, Grafana→Loki, Grafana→Tempo, Promtail→Loki,
+# Covers: Grafana→Prometheus, Grafana→Loki, Grafana→Tempo, Alloy→Loki,
 # Loki read/write/backend internal comms, Tempo→Prometheus remote write.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
