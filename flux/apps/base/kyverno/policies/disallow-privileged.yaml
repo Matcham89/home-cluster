@@ -18,6 +18,7 @@ spec:
             - kube-node-lease
             - kyverno
             - flux-system
+            - longhorn-system
     resourceRules:
       - apiGroups:
           - ""
