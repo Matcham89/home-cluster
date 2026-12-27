@@ -14,10 +14,12 @@ resources:
   - ./limit-ranges/ks.yaml
   - ./network-policies/ks.yaml
   - ./secrets/ks.yaml
-  - ./agent-harnesses/ks.yaml
+  - ./model-configs/ks.yaml
+  - ./harnesses/ks.yaml
+  - ./agent-templates/ks.yaml
+  - ./agents/ks.yaml
   # Legacy kagent.dev/v1alpha2 manifests (pre-v1.x) — disabled until migrated to api.kagent.dev:
   # - ./providers/ks.yaml
   # - ./mcps/ks.yaml
-  # - ./agents/ks.yaml
   # - ./github-webhook-receiver/ks.yaml
   # - ./agent-sandbox/ks.yaml

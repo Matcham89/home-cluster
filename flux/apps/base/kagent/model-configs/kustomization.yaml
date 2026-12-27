@@ -3,7 +3,5 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./models.yaml
-  - ./claude-harness.yaml
-  - ./codex-harness.yaml
-  - ./kagent-harness.yaml
+  - ./anthropic-claude-haiku-4-5.yaml
+  - ./openai-gpt-4-1-mini-responses.yaml

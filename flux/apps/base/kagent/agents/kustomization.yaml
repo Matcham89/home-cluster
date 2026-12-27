@@ -3,22 +3,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./blog-agent.yaml
-  - ./youtube-agent.yaml
-  - ./flux-health-agent.yaml
-  - ./k8s-health-agent.yaml
-  - ./k8s-logs-agent.yaml
-  - ./k8s-events-agent.yaml
-  - ./k8s-inspector-agent.yaml
-  - ./k8s-ops-agent.yaml
-  - ./k8s-network-agent.yaml
-  - ./k8s-exec-agent.yaml
-  - ./cnpg-agent.yaml
-  - ./pr-analyzer-agent.yaml
-  - ./pr-commenter-agent.yaml
-  - ./pr-notifier-agent.yaml
-  - ./code-supervisor-agent.yaml
-  - ./code-planner-agent.yaml
-  - ./code-reviewer-agent.yaml
-  - ./code-writer-agent.yaml
-  - ./content-scout-agent.yaml
+  - ./claude-agent.yaml
+  - ./codex-agent.yaml
+  - ./kagent-agent.yaml

@@ -9,8 +9,8 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: kagent-providers
-    - name: kagent-mcps
+    - name: kagent-harnesses
+    - name: kagent-agent-templates
   interval: 1h
   path: ./flux/apps/base/kagent/agents
   sourceRef:

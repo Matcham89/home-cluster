@@ -1,0 +1,16 @@
+---
+# Claude harness on Agent Substrate (api.kagent.dev/v1alpha3).
+# workload.image is omitted so kagent-controller uses its release-pinned official
+# GHCR claude-harness digest automatically.
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: claude-harness
+  namespace: kagent
+spec:
+  claude: {}
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
