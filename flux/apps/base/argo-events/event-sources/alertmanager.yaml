@@ -1,0 +1,39 @@
+---
+# Webhook EventSource receiving firing alerts from Alertmanager
+# (covers both Prometheus cluster alerts and Flux deployment failure alerts).
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: alertmanager
+spec:
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      fsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+  service:
+    ports:
+      - name: alerts
+        port: 12000
+        targetPort: 12000
+  webhook:
+    alerts:
+      port: "12000"
+      endpoint: /alerts
+      method: POST

@@ -1,0 +1,77 @@
+---
+# Sensor forwarding firing Alertmanager alerts (Prometheus + Flux failures)
+# to puck-agent over kagent v1.1 A2A JSON-RPC 2.0 (SendMessage).
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: puck-alertmanager
+spec:
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      fsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+  dependencies:
+    - name: alertmanager-firing
+      eventSourceName: alertmanager
+      eventName: alerts
+      filters:
+        data:
+          - path: body.status
+            type: string
+            value:
+              - firing
+  triggers:
+    - rateLimit:
+        requestsPerUnit: 1
+        unit: Minute
+      template:
+        name: invoke-puck-agent
+        http:
+          url: http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/puck-agent
+          method: POST
+          timeout: 300
+          headers:
+            Content-Type: application/json
+            A2A-Version: "1.0"
+          payload:
+            - src:
+                dependencyName: alertmanager-firing
+                value: "2.0"
+              dest: jsonrpc
+            - src:
+                dependencyName: alertmanager-firing
+                contextKey: id
+              dest: id
+            - src:
+                dependencyName: alertmanager-firing
+                value: SendMessage
+              dest: method
+            - src:
+                dependencyName: alertmanager-firing
+                value: ROLE_USER
+              dest: params.message.role
+            - src:
+                dependencyName: alertmanager-firing
+                contextKey: id
+              dest: params.message.messageId
+            - src:
+                dependencyName: alertmanager-firing
+                dataKey: body
+              dest: params.message.parts.0.data

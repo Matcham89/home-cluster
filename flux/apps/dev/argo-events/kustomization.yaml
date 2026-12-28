@@ -10,3 +10,5 @@ resources:
   - ./network-policies/ks.yaml
   - ./operator/ks.yaml
   - ./eventbus/ks.yaml
+  - ./event-sources/ks.yaml
+  - ./sensors/ks.yaml
