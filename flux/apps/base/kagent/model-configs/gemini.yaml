@@ -1,6 +1,7 @@
 ---
 # Google Gemini ModelConfigs routed through AgentGateway (zero credentials in kagent).
-# Auth is injected gateway-side from Secret/google-secret (Vault: agentgateway/google).
+# Substrate mints an actor JWT at the egress gateway; AgentGateway injects the real
+# Gemini API key from Vault (agentgateway/google).
 # Cheap tier: Gemini 3.8 Flash | Mid tier: Gemini 3.1 Pro
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
@@ -11,6 +12,9 @@ spec:
   provider: Gemini
   model: gemini-3.8-flash
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   gemini:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/flash
 ---
@@ -23,5 +27,8 @@ spec:
   provider: Gemini
   model: gemini-3.1-pro-preview
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   gemini:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/pro

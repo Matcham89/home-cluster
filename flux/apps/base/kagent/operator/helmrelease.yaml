@@ -35,6 +35,20 @@ spec:
       name: RetryOnFailure
     cleanupOnFail: true
     timeout: 10m
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              group: api.kagent.dev
+              version: v1alpha3
+              kind: ModelConfig
+              name: default-model-config
+            patch: |-
+              - op: add
+                path: /spec/actorJwt
+                value:
+                  audiences:
+                    - agentgateway
   values:
     config:
       server:

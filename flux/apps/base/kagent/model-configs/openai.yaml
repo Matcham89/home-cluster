@@ -1,6 +1,8 @@
 ---
 # OpenAI Responses API ModelConfigs (compatible with both KAgent and Codex harnesses),
 # routed through AgentGateway (zero credentials in kagent).
+# Substrate mints an actor JWT at the egress gateway; AgentGateway injects the real
+# OpenAI API key from Vault (agentgateway/openai).
 # Cheap tier: GPT-6 Luna | Mid tier: GPT-6.1 Terra
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
@@ -11,6 +13,9 @@ spec:
   provider: OpenAI
   model: gpt-6-luna
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   openAI:
     apiFormat: responses
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openai/v1
@@ -24,6 +29,9 @@ spec:
   provider: OpenAI
   model: gpt-6.1-terra
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   openAI:
     apiFormat: responses
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openai/v1
