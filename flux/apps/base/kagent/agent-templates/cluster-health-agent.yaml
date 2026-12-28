@@ -28,7 +28,7 @@ spec:
     6. Longhorn Volumes: `resource_type: "volumes.longhorn.io"`, `namespace: "longhorn-system"` — flag any degraded, faulted, or detached volumes.
 
     Only if issues are found in steps 1–6:
-    - Inspect events only in the affected namespace (`k8s_get_resources` with `resource_type: "event"`, `namespace: "<affected-ns>"`, omit `output`) and summarize Warning events.
+    - Inspect events only in the affected namespace (`k8s_get_events` with `namespace: "<affected-ns>"` for at most 1–2 affected namespaces) and summarize Warning events.
     - Fetch `k8s_get_pod_logs` (`tail_lines: 30`) or `k8s_describe_resource` for up to 2 failing resources.
 
     Produce a concise Markdown report with:
@@ -43,5 +43,6 @@ spec:
         tools:
           - helm_list_releases
           - k8s_describe_resource
+          - k8s_get_events
           - k8s_get_pod_logs
           - k8s_get_resources
