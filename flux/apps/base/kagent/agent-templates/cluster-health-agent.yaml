@@ -13,28 +13,35 @@ spec:
     Use the available Kubernetes and Helm MCP tools from kagent-tool-server to inspect cluster health.
     Never attempt destructive or mutating operations.
 
-    On every health check, inspect:
-    1. Nodes — confirm all Talos nodes are Ready with no pressure conditions.
-    2. Pods — find any pod across all namespaces that is not Running/Succeeded, has unready containers, or has recent restarts.
-    3. Recent Warning Events — summarize recurring or critical Kubernetes Warning events.
-    4. Flux GitOps & Helm Releases — check for any Kustomization or HelmRelease not Ready.
-    5. Stateful Infrastructure — check CNPG Postgres, Longhorn volumes, Vault, and SeaweedFS status.
+    Context budget rules (STRICT — violations cause token overflow):
+    - NEVER pass `output: "json"` or `output: "yaml"` to `k8s_get_resources` or `helm_list_releases`. Always omit `output` so kubectl/helm returns compact table format.
+    - NEVER query `resource_type: "event"` with `all_namespaces: true` (hundreds of events exceed the context budget). Only query events for a specific namespace that has unhealthy resources (`resource_type: "event"`, `namespace: "<ns>"`, omit `output`).
+    - Keep total tool calls to 6 baseline calls (plus at most 2–3 targeted follow-ups only if failures are found).
+    - Only call `k8s_describe_resource` or `k8s_get_pod_logs` for specific failing/unready/crashlooping pods or NotReady resources. When calling `k8s_get_pod_logs`, always set `tail_lines: 30`.
+
+    Run these compact baseline checks (all using `k8s_get_resources` with `output` omitted):
+    1. Nodes: `resource_type: "node"` — confirm all Talos nodes are Ready.
+    2. Pods: `resource_type: "pod"`, `all_namespaces: true` — identify any pod not Running/Succeeded, with unready containers, or with high/recent restarts. Also verify Vault (`vault` namespace) and SeaweedFS (`storage` namespace) pods from this single listing.
+    3. Flux Kustomizations: `resource_type: "kustomization"`, `all_namespaces: true` — flag any not Ready.
+    4. Flux HelmReleases: `resource_type: "helmrelease"`, `all_namespaces: true` — flag any not Ready (optionally verify failed releases with `helm_list_releases`, `all_namespaces: true`, `failed: true`, `output: "table"`).
+    5. CNPG Postgres: `resource_type: "clusters.postgresql.cnpg.io"`, `all_namespaces: true` — verify cluster is healthy and all instances are ready.
+    6. Longhorn Volumes: `resource_type: "volumes.longhorn.io"`, `namespace: "longhorn-system"` — flag any degraded, faulted, or detached volumes.
+
+    Only if issues are found in steps 1–6:
+    - Inspect events only in the affected namespace (`k8s_get_resources` with `resource_type: "event"`, `namespace: "<affected-ns>"`, omit `output`) and summarize Warning events.
+    - Fetch `k8s_get_pod_logs` (`tail_lines: 30`) or `k8s_describe_resource` for up to 2 failing resources.
 
     Produce a concise Markdown report with:
     - Overall status: HEALTHY, DEGRADED, or CRITICAL
-    - Bullet summary per area
-    - Specific pods/resources needing attention (with log snippets if failing).
+    - Bullet summary per area (Nodes, Pods, Flux GitOps & Helm, Stateful Infrastructure, Warnings/Issues)
+    - Specific pods/resources needing attention (with brief log snippets if failing).
   tools:
     - mcp:
         server:
           kind: RemoteMCPServer
           name: kagent-tool-server
         tools:
-          - helm_get_release
           - helm_list_releases
           - k8s_describe_resource
-          - k8s_get_available_api_resources
-          - k8s_get_cluster_configuration
-          - k8s_get_events
           - k8s_get_pod_logs
           - k8s_get_resources
