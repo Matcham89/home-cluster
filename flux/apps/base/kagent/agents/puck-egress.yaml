@@ -14,10 +14,10 @@ spec:
     - origin: https://github.com
       rules:
         - header: Authorization
-          prefix: "Bearer "
+          prefix: "Basic "
           secretKeyRef:
             name: puck-github-token
-            key: token
+            key: basic_token
     - origin: https://api.github.com
       rules:
         - header: Authorization

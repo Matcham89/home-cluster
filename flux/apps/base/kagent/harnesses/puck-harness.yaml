@@ -10,7 +10,7 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/matcham89/puck-kagent@sha256:aa635df626363883a9e320e41cb8632cab98a8daf30b36e878d950db7dca15a7
+    image: ghcr.io/matcham89/puck-kagent@sha256:3fa653b12101da1d79920b7b24ad3329decec6106c3373e1c68fb06be05da01c
     command:
       - /usr/bin/env
     args:
@@ -23,8 +23,7 @@ spec:
       - PUCK_REVIEW_GATEWAY=http://ingress-gateway.ingress.svc.cluster.local:8080/openai/v1
       - PUCK_REVIEW_MODEL=gpt-6.1-terra
       - PUCK_REVIEW_REQUIRED=1
-      - /opt/puck-venv/bin/python
-      - /app/k8s/a2a_server.py
+      - /usr/local/bin/puck-byo
   substrate:
     workerPoolRef:
       name: kagent-default
