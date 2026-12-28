@@ -1,8 +1,8 @@
 ---
 # OpenRouter ModelConfigs routed strictly through AgentGateway's internal
 # listener (ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1).
-# AgentGateway injects the real OpenRouter API key from Vault (agentgateway/openrouter);
-# kagent holds zero LLM credentials or placeholder secrets.
+# Substrate mints an actor JWT at the egress gateway; AgentGateway injects the real
+# OpenRouter API key from Vault (agentgateway/openrouter).
 # Cheap tier: DeepSeek V4.1 Flash 1214 | Mid tier: Claude Sonnet 5.6
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
@@ -13,6 +13,9 @@ spec:
   provider: OpenAI
   model: deepseek/deepseek-v4.1-flash-1214
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   openAI:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
 ---
@@ -25,5 +28,8 @@ spec:
   provider: OpenAI
   model: anthropic/claude-sonnet-5.6
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   openAI:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1

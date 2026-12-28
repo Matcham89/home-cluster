@@ -1,5 +1,7 @@
 ---
 # Anthropic ModelConfigs routed through AgentGateway (zero credentials in kagent).
+# Substrate mints an actor JWT at the egress gateway; AgentGateway injects the real
+# Anthropic API key from Vault (agentgateway/anthropic).
 # Cheap tier: Claude Haiku 5.5 | Mid tier: Claude Sonnet 5.6
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
@@ -10,6 +12,9 @@ spec:
   provider: Anthropic
   model: claude-haiku-5-5
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   anthropic:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
 ---
@@ -22,5 +27,8 @@ spec:
   provider: Anthropic
   model: claude-sonnet-5-6
   stream: true
+  actorJwt:
+    audiences:
+      - agentgateway
   anthropic:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/sonnet
