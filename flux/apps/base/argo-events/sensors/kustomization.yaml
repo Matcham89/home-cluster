@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./puck-alertmanager.yaml
   - ./puck-github-ci.yaml
+  - ./puck-github-issues.yaml

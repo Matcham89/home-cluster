@@ -41,6 +41,7 @@ spec:
             - home-cluster
       events:
         - workflow_run
+        - issues
       webhookSecret:
         name: github-webhook-secret
         key: secret
