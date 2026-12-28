@@ -5,6 +5,5 @@ kind: Kustomization
 resources:
   - ./claude-agent.yaml
   - ./cluster-health-agent.yaml
-  - ./cluster-health-cronjob.yaml
   - ./codex-agent.yaml
   - ./kagent-agent.yaml
