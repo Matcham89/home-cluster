@@ -6,3 +6,4 @@ resources:
   - ./claude-harness.yaml
   - ./codex-harness.yaml
   - ./kagent-harness.yaml
+  - ./puck-harness.yaml

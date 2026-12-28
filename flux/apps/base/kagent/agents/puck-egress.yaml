@@ -1,0 +1,14 @@
+---
+# Substrate egress allowlist for puck-agent:
+# - AgentGateway internal listener for worker & independent reviewer LLM calls
+# - GitHub HTTPS + API for cloning repos and opening Draft PRs
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: puck-egress
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://ingress-gateway.ingress.svc.cluster.local:8080
+    - origin: https://github.com
+    - origin: https://api.github.com

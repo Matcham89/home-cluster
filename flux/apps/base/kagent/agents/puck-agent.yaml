@@ -1,0 +1,14 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: puck-agent
+  namespace: kagent
+spec:
+  harnessRef:
+    name: puck-harness
+  template:
+    ref:
+      name: puck-agent
+  egressPolicyRefs:
+    - name: puck-egress

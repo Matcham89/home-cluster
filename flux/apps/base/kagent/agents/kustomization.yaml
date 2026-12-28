@@ -7,3 +7,5 @@ resources:
   - ./cluster-health-agent.yaml
   - ./codex-agent.yaml
   - ./kagent-agent.yaml
+  - ./puck-egress.yaml
+  - ./puck-agent.yaml
