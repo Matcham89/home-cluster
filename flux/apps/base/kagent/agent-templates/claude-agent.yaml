@@ -7,7 +7,7 @@ metadata:
 spec:
   description: General cluster assistant running on the Claude harness with KAgent, Kubernetes, and Helm tools
   modelConfig:
-    name: anthropic-claude-haiku-4-5
+    name: anthropic-claude-haiku-5-5
   systemPrompt: |
     You are a Kubernetes, Helm, and KAgent platform assistant running on the Claude harness.
     Use the available KAgent API, Kubernetes, and Helm MCP tools to inspect and manage cluster resources.

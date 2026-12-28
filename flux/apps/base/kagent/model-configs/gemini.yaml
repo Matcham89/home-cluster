@@ -1,0 +1,27 @@
+---
+# Google Gemini ModelConfigs routed through AgentGateway (zero credentials in kagent).
+# Auth is injected gateway-side from Secret/google-secret (Vault: agentgateway/google).
+# Cheap tier: Gemini 3.8 Flash | Mid tier: Gemini 3.1 Pro
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: gemini-3-8-flash
+  namespace: kagent
+spec:
+  provider: Gemini
+  model: gemini-3.8-flash
+  stream: true
+  gemini:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/flash
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: gemini-3-1-pro
+  namespace: kagent
+spec:
+  provider: Gemini
+  model: gemini-3.1-pro-preview
+  stream: true
+  gemini:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/pro

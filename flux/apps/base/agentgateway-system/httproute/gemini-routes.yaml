@@ -7,7 +7,7 @@
 # ============================================================================
 
 # ============================================================================
-# ROUTE 1: Gemini 2.5 Flash — /gemini/flash
+# ROUTE 1: Gemini 3.8 Flash — /gemini/flash
 # ============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -16,7 +16,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: gemini-flash
-    model: gemini-2-5-flash
+    model: gemini-3-8-flash
     provider: gemini
 spec:
   parentRefs:
@@ -45,7 +45,7 @@ spec:
 
 ---
 # ============================================================================
-# ROUTE 2: Gemini 2.5 Pro — /gemini/pro
+# ROUTE 2: Gemini 3.1 Pro — /gemini/pro
 # ============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -54,7 +54,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: gemini-pro
-    model: gemini-2-5-pro
+    model: gemini-3-1-pro
     provider: gemini
 spec:
   parentRefs:

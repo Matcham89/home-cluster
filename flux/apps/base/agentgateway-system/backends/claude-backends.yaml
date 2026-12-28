@@ -10,7 +10,7 @@
 # ============================================================================
 
 # ============================================================================
-# BACKEND 1: Claude Sonnet 4.5
+# BACKEND 1: Claude Sonnet 5.6
 # ============================================================================
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -19,7 +19,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-sonnet
-    model: sonnet-4-5
+    model: sonnet-5-6
     provider: anthropic
 spec:
   ai:
@@ -28,7 +28,7 @@ spec:
           - name: anthropic-sonnet
             anthropic:
               # Model is HARDCODED - client cannot override
-              model: "claude-sonnet-4-5"
+              model: "claude-sonnet-5-6"
             policies:
               auth:
                 secretRef:
@@ -36,7 +36,7 @@ spec:
 
 ---
 # ============================================================================
-# BACKEND 2: Claude Opus 4.5
+# BACKEND 2: Claude Opus 5.6
 # ============================================================================
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -45,7 +45,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-opus
-    model: opus-4-5
+    model: opus-5-6
     provider: anthropic
 spec:
   ai:
@@ -54,7 +54,7 @@ spec:
           - name: anthropic-opus
             anthropic:
               # Model is HARDCODED - client cannot override
-              model: "claude-opus-4-5"
+              model: "claude-opus-5-6"
             policies:
               auth:
                 secretRef:
@@ -62,7 +62,7 @@ spec:
 
 ---
 # ============================================================================
-# BACKEND 3: Claude Haiku 4.5
+# BACKEND 3: Claude Haiku 5.5
 # ============================================================================
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -71,7 +71,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-haiku
-    model: haiku-4-5
+    model: haiku-5-5
     provider: anthropic
 spec:
   ai:
@@ -80,7 +80,7 @@ spec:
           - name: anthropic-haiku
             anthropic:
               # Model is HARDCODED - client cannot override
-              model: "claude-haiku-4-5"
+              model: "claude-haiku-5-5"
             policies:
               auth:
                 secretRef:

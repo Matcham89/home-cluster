@@ -3,14 +3,15 @@
 # listener (ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1).
 # AgentGateway injects the real OpenRouter API key from Vault (agentgateway/openrouter);
 # kagent holds zero LLM credentials or placeholder secrets.
+# Cheap tier: DeepSeek V4.1 Flash | Mid tier: Claude Sonnet 5.6
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: openrouter-claude-sonnet-4-6
+  name: openrouter-deepseek-v4-1-flash
   namespace: kagent
 spec:
   provider: OpenAI
-  model: anthropic/claude-sonnet-4.6
+  model: deepseek/deepseek-v4.1-flash
   stream: true
   openAI:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
@@ -18,35 +19,11 @@ spec:
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: openrouter-gemini-2-5-flash
+  name: openrouter-claude-sonnet-5-6
   namespace: kagent
 spec:
   provider: OpenAI
-  model: google/gemini-2.5-flash
-  stream: true
-  openAI:
-    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
----
-apiVersion: api.kagent.dev/v1alpha3
-kind: ModelConfig
-metadata:
-  name: openrouter-deepseek-v3-2
-  namespace: kagent
-spec:
-  provider: OpenAI
-  model: deepseek/deepseek-v3.2
-  stream: true
-  openAI:
-    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
----
-apiVersion: api.kagent.dev/v1alpha3
-kind: ModelConfig
-metadata:
-  name: openrouter-qwen3-coder
-  namespace: kagent
-spec:
-  provider: OpenAI
-  model: qwen/qwen3-coder
+  model: anthropic/claude-sonnet-5.6
   stream: true
   openAI:
     baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1

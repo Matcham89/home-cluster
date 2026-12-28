@@ -68,6 +68,7 @@ spec:
     providers:
       default: anthropic
       anthropic:
+        model: claude-haiku-5-5
         apiKeySecretRef: ""
         apiKeySecretKey: ""
         config:

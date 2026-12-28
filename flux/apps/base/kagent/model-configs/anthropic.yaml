@@ -1,0 +1,26 @@
+---
+# Anthropic ModelConfigs routed through AgentGateway (zero credentials in kagent).
+# Cheap tier: Claude Haiku 5.5 | Mid tier: Claude Sonnet 5.6
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: anthropic-claude-haiku-5-5
+  namespace: kagent
+spec:
+  provider: Anthropic
+  model: claude-haiku-5-5
+  stream: true
+  anthropic:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: anthropic-claude-sonnet-5-6
+  namespace: kagent
+spec:
+  provider: Anthropic
+  model: claude-sonnet-5-6
+  stream: true
+  anthropic:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/sonnet

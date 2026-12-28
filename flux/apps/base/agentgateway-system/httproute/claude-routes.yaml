@@ -11,7 +11,7 @@
 # ============================================================================
 
 # ============================================================================
-# ROUTE 1: Claude Sonnet 4.5 — /anthropic/sonnet
+# ROUTE 1: Claude Sonnet 5.6 — /anthropic/sonnet
 # ============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -20,7 +20,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-sonnet
-    model: sonnet-4-5
+    model: sonnet-5-6
     provider: anthropic
 spec:
   parentRefs:
@@ -49,7 +49,7 @@ spec:
 
 ---
 # ============================================================================
-# ROUTE 2: Claude Opus 4.5 — /anthropic/opus
+# ROUTE 2: Claude Opus 5.6 — /anthropic/opus
 # ============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -58,7 +58,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-opus
-    model: opus-4-5
+    model: opus-5-6
     provider: anthropic
 spec:
   parentRefs:
@@ -87,7 +87,7 @@ spec:
 
 ---
 # ============================================================================
-# ROUTE 3: Claude Haiku 4.5 — /anthropic/haiku
+# ROUTE 3: Claude Haiku 5.5 — /anthropic/haiku
 # ============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -96,7 +96,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: claude-haiku
-    model: haiku-4-5
+    model: haiku-5-5
     provider: anthropic
 spec:
   parentRefs:
