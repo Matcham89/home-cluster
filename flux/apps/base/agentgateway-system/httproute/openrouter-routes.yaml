@@ -20,6 +20,9 @@ spec:
     - name: ingress-gateway
       namespace: ingress
       sectionName: http
+    - name: ingress-gateway
+      namespace: ingress
+      sectionName: internal
   rules:
     - matches:
         - path:

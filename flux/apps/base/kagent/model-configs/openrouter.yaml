@@ -1,0 +1,60 @@
+---
+# OpenRouter ModelConfigs routed strictly through AgentGateway's internal
+# listener (ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1).
+# AgentGateway injects the real OpenRouter API key from Vault (agentgateway/openrouter);
+# kagent only passes the non-secret kagent-openrouter-placeholder Secret.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-claude-sonnet-4-6
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: anthropic/claude-sonnet-4.6
+  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecretKey: OPENROUTER_API_KEY
+  stream: true
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-gemini-2-5-flash
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: google/gemini-2.5-flash
+  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecretKey: OPENROUTER_API_KEY
+  stream: true
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-deepseek-v3-2
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: deepseek/deepseek-v3.2
+  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecretKey: OPENROUTER_API_KEY
+  stream: true
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-qwen3-coder
+  namespace: kagent
+spec:
+  provider: OpenAI
+  model: qwen/qwen3-coder
+  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecretKey: OPENROUTER_API_KEY
+  stream: true
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/openrouter/v1

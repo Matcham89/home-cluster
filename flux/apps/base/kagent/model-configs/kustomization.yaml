@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./anthropic-claude-haiku-4-5.yaml
   - ./openai-gpt-4-1-mini-responses.yaml
+  - ./openrouter.yaml
