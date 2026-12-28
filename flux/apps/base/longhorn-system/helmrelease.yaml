@@ -36,7 +36,13 @@ spec:
     cleanupOnFail: true
     timeout: 10m
   values:
+    persistence:
+      # 2 replicas on a 3-node dev homelab survives any single-node failure
+      # while giving +50% usable storage (~165 GiB vs ~110 GiB) and leaving
+      # a spare node available for replica rebuilds.
+      defaultClassReplicaCount: 2
     defaultSettings:
+      defaultReplicaCount: 2
       # Reduced from default 12% to prevent resource request/limit conflicts
       # Instance manager pods were failing with: requests (954m) > limits (500m)
       # Setting to 5% provides adequate performance while staying within resource limits
