@@ -22,6 +22,13 @@ metadata:
     model: sonnet-5-6
     provider: anthropic
 spec:
+  policies:
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+        /v1/chat/completions: Completions
+        "*": Detect
   ai:
     groups:
       - providers:
@@ -48,6 +55,13 @@ metadata:
     model: opus-5-6
     provider: anthropic
 spec:
+  policies:
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+        /v1/chat/completions: Completions
+        "*": Detect
   ai:
     groups:
       - providers:
@@ -74,6 +88,13 @@ metadata:
     model: haiku-5-5
     provider: anthropic
 spec:
+  policies:
+    ai:
+      routes:
+        /v1/messages: Messages
+        /v1/messages/count_tokens: AnthropicTokenCount
+        /v1/chat/completions: Completions
+        "*": Detect
   ai:
     groups:
       - providers:

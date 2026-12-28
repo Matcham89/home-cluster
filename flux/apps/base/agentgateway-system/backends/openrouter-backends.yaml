@@ -26,6 +26,12 @@ metadata:
     app: openrouter
     provider: openrouter
 spec:
+  policies:
+    ai:
+      routes:
+        /v1/chat/completions: Completions
+        /v1/models: Models
+        "*": Detect
   ai:
     groups:
       - providers:
