@@ -7,7 +7,7 @@
 # ============================================================================
 
 # ============================================================================
-# BACKEND 1: Gemini Flash — load balanced across Gemini, Haiku, Sonnet, GPT
+# BACKEND 1: Gemini 3.8 Flash — load balanced across Gemini, Haiku, Sonnet, GPT
 # ============================================================================
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -16,7 +16,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: gemini-flash
-    model: gemini-2-5-flash
+    model: gemini-3-8-flash
     provider: gemini
 spec:
   ai:
@@ -24,28 +24,28 @@ spec:
       - providers:
           - name: gemini-flash
             gemini:
-              model: "gemini-2.5-flash"
+              model: "gemini-3.8-flash"
             policies:
               auth:
                 secretRef:
                   name: google-secret
           - name: claude-haiku
             anthropic:
-              model: "claude-haiku-4-5"
+              model: "claude-haiku-5-5"
             policies:
               auth:
                 secretRef:
                   name: anthropic-secret
           - name: claude-sonnet
             anthropic:
-              model: "claude-sonnet-4-5"
+              model: "claude-sonnet-5-6"
             policies:
               auth:
                 secretRef:
                   name: anthropic-secret
-          - name: gpt-4o-mini
+          - name: gpt-luna
             openai:
-              model: "gpt-4.1-mini"
+              model: "gpt-6-luna"
             policies:
               auth:
                 secretRef:
@@ -53,7 +53,7 @@ spec:
 
 ---
 # ============================================================================
-# BACKEND 2: Gemini 2.5 Pro
+# BACKEND 2: Gemini 3.1 Pro
 # ============================================================================
 apiVersion: agentgateway.dev/v1alpha1
 kind: AgentgatewayBackend
@@ -62,7 +62,7 @@ metadata:
   namespace: agentgateway-system
   labels:
     app: gemini-pro
-    model: gemini-2-5-pro
+    model: gemini-3-1-pro
     provider: gemini
 spec:
   ai:
@@ -70,7 +70,7 @@ spec:
       - providers:
           - name: gemini-pro
             gemini:
-              model: "gemini-2.5"
+              model: "gemini-3.1-pro-preview"
             policies:
               auth:
                 secretRef:

@@ -11,6 +11,7 @@ resources:
   # Gateway (path-prefix per model, OpenAI-compatible endpoints)
   - ./claude-routes.yaml
   - ./gemini-routes.yaml
+  - ./openai-routes.yaml
   - ./openrouter-routes.yaml
   - ./hermes-routes.yaml
   - ./onyx-mcp.yaml

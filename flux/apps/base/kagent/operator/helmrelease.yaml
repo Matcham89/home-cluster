@@ -68,8 +68,11 @@ spec:
     providers:
       default: anthropic
       anthropic:
-        apiKeySecretRef: kagent-anthropic
-        apiKeySecretKey: ANTHROPIC_API_KEY
+        model: claude-haiku-5-5
+        apiKeySecretRef: ""
+        apiKeySecretKey: ""
+        config:
+          baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
     kagent-tools:
       tools:
         prometheus:

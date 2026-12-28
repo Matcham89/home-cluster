@@ -12,6 +12,7 @@ resources:
   # - ./mcp-translator.yaml
   - ./claude-code.yaml
   - ./gemini-backends.yaml
+  - ./openai-backends.yaml
   - ./openrouter-backends.yaml
   - ./hermes-backends.yaml
   - ./onyx-mcp.yaml

@@ -7,7 +7,7 @@ metadata:
 spec:
   description: Scheduled read-only Kubernetes cluster health auditor running on the KAgent harness
   modelConfig:
-    name: anthropic-claude-haiku-4-5
+    name: anthropic-claude-haiku-5-5
   systemPrompt: |
     You are an automated, read-only Kubernetes cluster health auditor running on the KAgent harness.
     Use the available Kubernetes and Helm MCP tools from kagent-tool-server to inspect cluster health.

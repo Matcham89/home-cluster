@@ -1,0 +1,21 @@
+---
+# OpenAI passthrough backend (supports both Chat Completions and Responses API).
+# Auth is injected gateway-side from Secret/openai-secret (Vault: agentgateway/openai).
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: openai-backend
+  namespace: agentgateway-system
+  labels:
+    app: openai
+    provider: openai
+spec:
+  ai:
+    groups:
+      - providers:
+          - name: openai
+            openai: {}
+            policies:
+              auth:
+                secretRef:
+                  name: openai-secret
