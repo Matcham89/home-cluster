@@ -10,6 +10,14 @@ metadata:
     app: openai
     provider: openai
 spec:
+  policies:
+    ai:
+      routes:
+        /v1/responses: Responses
+        /v1/chat/completions: Completions
+        /v1/embeddings: Embeddings
+        /v1/models: Models
+        "*": Detect
   ai:
     groups:
       - providers:
