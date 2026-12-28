@@ -1,0 +1,44 @@
+---
+# Network policies for argo-events:
+# - Intra-namespace communication (controller, NATS JetStream cluster, EventSources, Sensors)
+# - Ingress from monitoring (Alertmanager) and ingress (AgentGateway) to webhook EventSources
+# - Egress to kagent-controller (port 8083 A2A) and external HTTPS (SQS, GitHub, webhooks)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-argo-events
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress
+      ports:
+        - port: 12000
+          endPort: 12099
+          protocol: TCP
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kagent
+      ports:
+        - port: 8083
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - port: 443
+          protocol: TCP
