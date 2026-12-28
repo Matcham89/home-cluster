@@ -9,7 +9,7 @@ metadata:
 spec:
   provider: OpenAI
   model: gpt-4.1-mini
-  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecret: kagent-agentgateway-placeholder
   apiKeySecretKey: OPENAI_API_KEY
   stream: true
   openAI:

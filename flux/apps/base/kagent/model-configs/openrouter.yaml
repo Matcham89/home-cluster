@@ -11,7 +11,7 @@ metadata:
 spec:
   provider: OpenAI
   model: anthropic/claude-sonnet-4.6
-  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecret: kagent-agentgateway-placeholder
   apiKeySecretKey: OPENROUTER_API_KEY
   stream: true
   openAI:
@@ -25,7 +25,7 @@ metadata:
 spec:
   provider: OpenAI
   model: google/gemini-2.5-flash
-  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecret: kagent-agentgateway-placeholder
   apiKeySecretKey: OPENROUTER_API_KEY
   stream: true
   openAI:
@@ -39,7 +39,7 @@ metadata:
 spec:
   provider: OpenAI
   model: deepseek/deepseek-v3.2
-  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecret: kagent-agentgateway-placeholder
   apiKeySecretKey: OPENROUTER_API_KEY
   stream: true
   openAI:
@@ -53,7 +53,7 @@ metadata:
 spec:
   provider: OpenAI
   model: qwen/qwen3-coder
-  apiKeySecret: kagent-openrouter-placeholder
+  apiKeySecret: kagent-agentgateway-placeholder
   apiKeySecretKey: OPENROUTER_API_KEY
   stream: true
   openAI:
