@@ -1,0 +1,16 @@
+---
+# Onyx RAG MCP Server consumed by kagent strictly through AgentGateway.
+# AgentGateway handles authentication (Onyx API key injection), observability,
+# and policy enforcement — kagent holds zero Onyx credentials.
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: onyx-mcp
+  namespace: kagent
+spec:
+  description: Onyx enterprise RAG and knowledge-base search via AgentGateway
+  protocol: STREAMABLE_HTTP
+  sseReadTimeout: 5m0s
+  terminateOnClose: true
+  timeout: 30s
+  url: http://ingress-gateway.ingress.svc.cluster.local:8080/mcp/onyx

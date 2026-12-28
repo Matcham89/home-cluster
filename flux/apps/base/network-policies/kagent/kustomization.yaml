@@ -5,5 +5,6 @@ kind: Kustomization
 resources:
   - ./allow-agentgateway-ingress.yaml
   - ./allow-agentgateway-to-webhook-receiver.yaml
+  - ./allow-egress-to-agentgateway-mcp.yaml
   - ./allow-ingress-to-ui.yaml
   - ./allow-agentflow-to-controller.yaml

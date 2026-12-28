@@ -23,3 +23,9 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - name: internal
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: All

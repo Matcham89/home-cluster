@@ -18,8 +18,8 @@ resources:
   - ./harnesses/ks.yaml
   - ./agent-templates/ks.yaml
   - ./agents/ks.yaml
+  - ./mcps/ks.yaml
   # Legacy kagent.dev/v1alpha2 manifests (pre-v1.x) — disabled until migrated to api.kagent.dev:
   # - ./providers/ks.yaml
-  # - ./mcps/ks.yaml
   # - ./github-webhook-receiver/ks.yaml
   # - ./agent-sandbox/ks.yaml

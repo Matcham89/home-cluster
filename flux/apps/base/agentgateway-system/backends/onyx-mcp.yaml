@@ -1,0 +1,28 @@
+---
+# AgentGateway MCP backend for Onyx RAG server (in onyx namespace).
+# AgentGateway injects the Onyx API key Bearer token from Secret/onyx-mcp-token
+# so downstream consumers (kagent) never need to hold Onyx credentials.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: onyx-mcp-backend
+  namespace: agentgateway-system
+spec:
+  mcp:
+    targets:
+      - name: onyx-mcp
+        static:
+          host: onyx-mcp-server-service.onyx.svc.cluster.local
+          port: 8090
+          path: /
+          protocol: StreamableHTTP
+          policies:
+            auth:
+              credentials:
+                - location:
+                    header:
+                      name: Authorization
+                      prefix: "Bearer "
+                  secretRef:
+                    name: onyx-mcp-token
+                    key: ONYX_API_KEY
