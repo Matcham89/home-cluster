@@ -68,8 +68,8 @@ spec:
     providers:
       default: anthropic
       anthropic:
-        apiKeySecretRef: kagent-agentgateway-placeholder
-        apiKeySecretKey: ANTHROPIC_API_KEY
+        apiKeySecretRef: ""
+        apiKeySecretKey: ""
         config:
           baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
     kagent-tools:
