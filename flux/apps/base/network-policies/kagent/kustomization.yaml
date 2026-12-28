@@ -8,3 +8,4 @@ resources:
   - ./allow-egress-to-agentgateway-mcp.yaml
   - ./allow-ingress-to-ui.yaml
   - ./allow-agentflow-to-controller.yaml
+  - ./allow-argo-events-to-controller.yaml

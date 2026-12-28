@@ -1,0 +1,29 @@
+---
+# Durable NATS JetStream EventBus for Argo Events (3 replicas across the 3 Talos nodes
+# backed by Longhorn PVCs for power-cut durability and automatic retries).
+apiVersion: argoproj.io/v1alpha1
+kind: EventBus
+metadata:
+  name: default
+spec:
+  jetstream:
+    version: latest
+    replicas: 3
+    persistence:
+      storageClassName: longhorn
+      accessMode: ReadWriteOnce
+      volumeSize: 2Gi
+    containerTemplate:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+    metricsContainerTemplate:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi

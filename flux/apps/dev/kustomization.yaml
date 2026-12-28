@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./agentflow-system
   - ./agentgateway-system
+  - ./argo-events
   - ./artifact-keeper
   - ./cnpg-system
   - ./databases
