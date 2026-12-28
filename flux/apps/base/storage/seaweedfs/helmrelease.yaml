@@ -36,6 +36,10 @@ spec:
     master:
       enabled: true
       replicas: 1
+      # 256 MB per volume (down from 1000 MB default) yields ~76 volume slots
+      # on the 20Gi Longhorn PVC instead of only 19, so multiple S3 buckets
+      # (loki-*, artifact-keeper, onyx-file-store-bucket) never exhaust free slots.
+      volumeSizeLimitMB: 256
       data:
         type: "persistentVolumeClaim"
         storageClass: "longhorn"
@@ -93,6 +97,10 @@ spec:
           - name: loki-ruler
             anonymousRead: false
           - name: loki-admin
+            anonymousRead: false
+          - name: artifact-keeper
+            anonymousRead: false
+          - name: onyx-file-store-bucket
             anonymousRead: false
       resources:
         requests:
