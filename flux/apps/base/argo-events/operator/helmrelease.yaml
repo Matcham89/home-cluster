@@ -38,6 +38,9 @@ spec:
     global:
       securityContext:
         runAsNonRoot: true
+        runAsUser: 9731
+        runAsGroup: 9731
+        fsGroup: 9731
         seccompProfile:
           type: RuntimeDefault
     controller:
