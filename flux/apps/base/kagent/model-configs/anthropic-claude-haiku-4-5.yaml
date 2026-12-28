@@ -7,6 +7,8 @@ metadata:
 spec:
   provider: Anthropic
   model: claude-haiku-4-5
-  apiKeySecret: kagent-anthropic
+  apiKeySecret: kagent-openrouter-placeholder
   apiKeySecretKey: ANTHROPIC_API_KEY
   stream: true
+  anthropic:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
