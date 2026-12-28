@@ -84,4 +84,11 @@ locals {
       hostname  = "onyx.${var.domain}"
     }
   }
+
+  # Public webhook endpoints (no Cloudflare Access login gate; authenticated via HMAC signatures).
+  public_webhooks = {
+    events = {
+      hostname = "events.${var.domain}"
+    }
+  }
 }

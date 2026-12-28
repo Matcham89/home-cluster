@@ -8,6 +8,7 @@ components:
 
 resources:
   - ./network-policies/ks.yaml
+  - ./secrets/ks.yaml
   - ./operator/ks.yaml
   - ./eventbus/ks.yaml
   - ./event-sources/ks.yaml

@@ -1,7 +1,8 @@
 ---
-# Substrate egress allowlist for puck-agent:
+# Substrate egress allowlist & credential injection for puck-agent:
 # - AgentGateway internal listener for worker & independent reviewer LLM calls
-# - GitHub HTTPS + API for cloning repos and opening Draft PRs
+# - GitHub HTTPS + API with fine-grained PAT injected at the Substrate egress
+#   gateway (the actor container never sees the GitHub token in env or disk).
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:
@@ -11,4 +12,16 @@ spec:
   destinations:
     - origin: http://ingress-gateway.ingress.svc.cluster.local:8080
     - origin: https://github.com
+      rules:
+        - header: Authorization
+          prefix: "Bearer "
+          secretKeyRef:
+            name: puck-github-token
+            key: token
     - origin: https://api.github.com
+      rules:
+        - header: Authorization
+          prefix: "Bearer "
+          secretKeyRef:
+            name: puck-github-token
+            key: token

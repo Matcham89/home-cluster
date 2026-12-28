@@ -10,6 +10,7 @@ spec:
       app.kubernetes.io/name: *app
   dependsOn:
     - name: argo-events-eventbus
+    - name: argo-events-secrets
   interval: 1h
   path: ./flux/apps/base/argo-events/event-sources
   sourceRef:

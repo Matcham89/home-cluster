@@ -13,6 +13,12 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "home_cluster" {
         }
       ],
       [
+        for key in ["events"] : {
+          hostname = local.public_webhooks[key].hostname
+          service  = var.ingress_service_url
+        }
+      ],
+      [
         {
           service = "http_status:404"
         }
