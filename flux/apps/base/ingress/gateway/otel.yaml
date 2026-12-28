@@ -23,6 +23,7 @@ spec:
       value: "otlp"
   rawConfig:
     config:
+      adminAddr: "0.0.0.0:15000"
       tracing:
         otlpEndpoint: "http://otel-collector-collector.monitoring.svc.cluster.local:4317"
         otlpProtocol: grpc

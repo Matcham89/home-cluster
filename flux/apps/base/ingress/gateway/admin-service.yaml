@@ -1,0 +1,18 @@
+---
+# Cluster-internal Service exposing AgentGateway's built-in Admin UI (:15000)
+# on ingress-gateway so agentgateway.kubegit.com can route to it behind
+# Cloudflare Access (kubegit-admin-google).
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingress-gateway-admin
+  namespace: ingress
+spec:
+  type: ClusterIP
+  selector:
+    gateway.networking.k8s.io/gateway-name: ingress-gateway
+  ports:
+    - name: admin
+      port: 15000
+      targetPort: 15000
+      protocol: TCP
