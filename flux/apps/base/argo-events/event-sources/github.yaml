@@ -1,0 +1,52 @@
+---
+# GitHub webhook EventSource receiving workflow_run events from Matcham89/home-cluster.
+# apiToken is intentionally omitted so Argo Events validates X-Hub-Signature-256
+# natively using webhookSecret without attempting to auto-register webhooks via API.
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: github
+spec:
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      fsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+  service:
+    ports:
+      - name: github
+        port: 12001
+        targetPort: 12001
+  github:
+    home-cluster-ci:
+      repositories:
+        - owner: Matcham89
+          names:
+            - home-cluster
+      events:
+        - workflow_run
+      webhookSecret:
+        name: github-webhook-secret
+        key: secret
+      webhook:
+        endpoint: /github
+        port: "12001"
+        method: POST
+        url: https://events.kubegit.com
+      contentType: json

@@ -1,0 +1,83 @@
+---
+# Sensor forwarding failed GitHub Actions workflow_run webhooks to puck-agent
+# over kagent v1.1 A2A JSON-RPC 2.0 (SendMessage).
+# puck-agent deterministically routes failures on tracked puck branches to `puck revise`
+# (capped at max_revisions: 2) or opens a new investigation job otherwise.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: puck-github-ci
+spec:
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      fsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+  dependencies:
+    - name: github-ci-failure
+      eventSourceName: github
+      eventName: home-cluster-ci
+      filters:
+        data:
+          - path: body.action
+            type: string
+            value:
+              - completed
+          - path: body.workflow_run.conclusion
+            type: string
+            value:
+              - failure
+  triggers:
+    - rateLimit:
+        requestsPerUnit: 1
+        unit: Minute
+      template:
+        name: invoke-puck-agent
+        http:
+          url: http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/puck-agent
+          method: POST
+          timeout: 300
+          headers:
+            Content-Type: application/json
+            A2A-Version: "1.0"
+          payload:
+            - src:
+                dependencyName: github-ci-failure
+                value: "2.0"
+              dest: jsonrpc
+            - src:
+                dependencyName: github-ci-failure
+                contextKey: id
+              dest: id
+            - src:
+                dependencyName: github-ci-failure
+                value: SendMessage
+              dest: method
+            - src:
+                dependencyName: github-ci-failure
+                value: ROLE_USER
+              dest: params.message.role
+            - src:
+                dependencyName: github-ci-failure
+                contextKey: id
+              dest: params.message.messageId
+            - src:
+                dependencyName: github-ci-failure
+                dataKey: body
+              dest: params.message.parts.0.data
