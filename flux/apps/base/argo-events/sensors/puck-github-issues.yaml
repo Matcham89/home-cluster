@@ -37,11 +37,11 @@ spec:
           - path: body.action
             type: string
             value:
-              - labeled
+              - "^labeled$"
           - path: body.label.name
             type: string
             value:
-              - puck
+              - "^puck$"
   triggers:
     - rateLimit:
         requestsPerUnit: 1
