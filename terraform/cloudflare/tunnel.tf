@@ -7,7 +7,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "home_cluster" {
   config = {
     ingress = concat(
       [
-        for key in ["grafana", "flux", "longhorn", "agentgateway", "kagent", "artifacts", "onyx", "vault"] : {
+        for key in ["flux", "longhorn", "agentgateway", "kagent", "artifacts", "onyx", "vault"] : {
           hostname = local.apps[key].hostname
           service  = var.ingress_service_url
         }

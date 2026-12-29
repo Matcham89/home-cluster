@@ -48,11 +48,6 @@ variable "lan_cidr" {
 
 locals {
   apps = {
-    grafana = {
-      name      = "Grafana"
-      subdomain = "grafana"
-      hostname  = "grafana.${var.domain}"
-    }
     flux = {
       name      = "Flux"
       subdomain = "flux"

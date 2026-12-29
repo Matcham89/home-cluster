@@ -87,7 +87,3 @@ spec:
         apiKeySecretKey: ""
         config:
           baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/haiku
-    kagent-tools:
-      tools:
-        prometheus:
-          url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090

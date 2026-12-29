@@ -49,7 +49,7 @@ spec:
         S3_INSECURE_TLS: "true"
         S3_REDIRECT_DOWNLOADS: "false"
         CORS_ORIGINS: "https://artifacts.kubegit.com"
-        OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317"
+        OTEL_EXPORTER_OTLP_ENDPOINT: "http://grafana-cloud-otel-receiver.monitoring.svc.cluster.local:4317"
       environmentSecrets:
         - name: ADMIN_PASSWORD
           secretKeyRef:
