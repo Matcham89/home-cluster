@@ -83,6 +83,11 @@ locals {
       subdomain = "onyx"
       hostname  = "onyx.${var.domain}"
     }
+    vault = {
+      name      = "Vault"
+      subdomain = "vault"
+      hostname  = "vault.${var.domain}"
+    }
   }
 
   # Public webhook endpoints (no Cloudflare Access login gate; authenticated via HMAC signatures).
