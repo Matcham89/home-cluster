@@ -1,0 +1,72 @@
+---
+# Grafana Cloud Fleet Management pipeline for home-cluster pod logs.
+# Applied with: gcx fleet pipelines update --pipeline-file <this file>
+# (or `create` for a new pipeline). Matchers select the k8s-monitoring Alloy
+# DaemonSet collectors; the credentials stay in the cluster as env vars, so the
+# only secret references below are sys.env("GCLOUD_RW_API_KEY") lookups.
+apiVersion: fleet.ext.grafana.app/v1alpha1
+kind: Pipeline
+metadata:
+  name: home-cluster-pod-logs
+spec:
+  name: home_cluster_pod_logs
+  configType: CONFIG_TYPE_ALLOY
+  enabled: true
+  matchers:
+    - query: '{workloadType="daemonset",source="k8s-monitoring",cluster="home-cluster"}'
+  contents: |
+    discovery.kubernetes "hc_pods" {
+      role = "pod"
+    }
+
+    discovery.relabel "hc_pod_logs" {
+      targets = discovery.kubernetes.hc_pods.targets
+
+      // Skip the control-plane namespaces: their logs are high-volume and noisy.
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        regex         = "kube-system|kube-public|kube-node-lease"
+        action        = "drop"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label  = "namespace"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label  = "pod"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        target_label  = "container"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+        target_label  = "service_name"
+      }
+
+      rule {
+        target_label = "cluster"
+        replacement  = sys.env("CLUSTER_NAME")
+      }
+    }
+
+    loki.source.kubernetes "hc_pod_logs" {
+      targets    = discovery.relabel.hc_pod_logs.output
+      forward_to = [loki.write.hc_pod_logs_loki.receiver]
+    }
+
+    loki.write "hc_pod_logs_loki" {
+      endpoint {
+        url = "https://logs-prod-018.grafana.net/loki/api/v1/push"
+
+        basic_auth {
+          username = "1940977"
+          password = sys.env("GCLOUD_RW_API_KEY")
+        }
+      }
+    }
