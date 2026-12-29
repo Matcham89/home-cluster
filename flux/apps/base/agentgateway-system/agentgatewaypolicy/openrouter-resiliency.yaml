@@ -1,0 +1,37 @@
+---
+# OpenRouter gateway resiliency policy
+#
+# Two layers of protection, matching sonnet-resiliency.yaml:
+# 1. Local token-bucket rate limit — agentgateway's local limiter counts
+#    requests, not LLM prompt/completion tokens: 300000 tokens is the bucket
+#    capacity refilled each minute, i.e. 300k requests/min headroom for
+#    multi-turn coding agents on the shared OpenRouter route. Requests over
+#    the bucket get a fast local 429 instead of a round-trip to OpenRouter.
+#    Upstream provider token/spend quotas are not enforced here.
+# 2. Best-effort retry on 429/502/503/504 with 15s backoff. Transient local
+#    or upstream rate-limit and gateway errors are usually absorbed, but the
+#    retries are capped at 5 attempts, so a caller can still see an error if
+#    all attempts fail.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: openrouter-resiliency
+  namespace: agentgateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: openrouter-route
+  traffic:
+    rateLimit:
+      local:
+        - tokens: 300000
+          unit: Minutes
+    retry:
+      attempts: 5
+      backoff: 15s
+      codes:
+        - 429
+        - 502
+        - 503
+        - 504
