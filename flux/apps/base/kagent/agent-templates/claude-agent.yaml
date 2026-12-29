@@ -6,6 +6,7 @@ metadata:
   namespace: kagent
 spec:
   description: General cluster assistant running on the Claude harness with KAgent, Kubernetes, and Helm tools
+  # Anthropic ModelConfigs only: anthropic-claude-haiku-5-5, anthropic-claude-sonnet-5-6
   modelConfig:
     name: anthropic-claude-haiku-5-5
   systemPrompt: |

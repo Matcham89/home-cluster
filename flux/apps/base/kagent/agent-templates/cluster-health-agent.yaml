@@ -6,6 +6,8 @@ metadata:
   namespace: kagent
 spec:
   description: Scheduled read-only Kubernetes cluster health auditor running on the KAgent harness
+  # Any ModelConfig in ../model-configs/ can be selected here: opencode-go-deepseek-v4-1-flash,
+  # openrouter-*, anthropic-claude-*, openai-gpt-*, gemini-*. See ../model-configs/README.md.
   modelConfig:
     name: anthropic-claude-haiku-5-5
   systemPrompt: |
