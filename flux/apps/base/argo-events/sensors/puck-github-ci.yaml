@@ -43,6 +43,13 @@ spec:
             type: string
             value:
               - failure
+          # Non-puck branch/PR failures are captured by .github/workflows/ci-failure-capture.yaml
+          # into deduplicated `ci-failure` + `puck` issues; keep direct CI revision strictly
+          # for puck's own GH-* branches to avoid double-triggering.
+          - path: body.workflow_run.head_branch
+            type: string
+            value:
+              - "^GH-"
   triggers:
     - rateLimit:
         requestsPerUnit: 1

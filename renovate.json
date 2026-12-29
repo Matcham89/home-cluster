@@ -2,5 +2,55 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>Matcham89/renovate-config"
+  ],
+  "prConcurrentLimit": 10,
+  "packageRules": [
+    {
+      "description": "Group non-major GitHub Actions updates and automerge once CI passes",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "github-actions (non-major)",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Automerge low-risk patch and digest updates once all CI checks pass",
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Always require manual review for major updates and stateful/core cluster infrastructure",
+      "matchPackageNames": [
+        "/cloudnative-pg/",
+        "/cnpg/",
+        "/longhorn/",
+        "/vault/",
+        "/cert-manager/",
+        "/talos/",
+        "/kagent/",
+        "/agentgateway/",
+        "/argo-events/"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Always require manual review for major version bumps",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    }
   ]
 }
