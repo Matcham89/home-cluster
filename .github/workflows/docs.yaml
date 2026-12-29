@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Generate fresh terraform-docs tables
-        uses: terraform-docs/gh-actions@v1.4.0
+        uses: terraform-docs/gh-actions@v1.4.1
         with:
           working-dir: terraform/cloudflare
           output-file: README.md
