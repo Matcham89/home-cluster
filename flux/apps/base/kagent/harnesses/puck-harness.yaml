@@ -10,7 +10,7 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/matcham89/puck-kagent@sha256:2fa321556b320a667dc1ebaf4634f0c4a87fd22a879df49061e436fb621e830d
+    image: ghcr.io/matcham89/puck-kagent@sha256:af1ab660b228c64ef462f92cfa0f694648a14a72cf20b8530ec92ada0ce278de
     command:
       - /usr/bin/env
     args:
