@@ -6,6 +6,7 @@ metadata:
   namespace: kagent
 spec:
   description: General cluster assistant running on the Codex harness with KAgent, Kubernetes, and Helm tools
+  # OpenAI Responses ModelConfigs only: openai-gpt-6-luna, openai-gpt-6-1-terra
   modelConfig:
     name: openai-gpt-6-luna
   systemPrompt: |

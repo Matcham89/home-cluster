@@ -6,5 +6,8 @@ metadata:
   namespace: kagent
 spec:
   description: Deterministic puck coding pipeline (ticket, Alertmanager, Flux, or CI failure -> gated & reviewed Draft PR)
+  # Any ModelConfig in ../model-configs/ can be selected here: opencode-go-deepseek-v4-1-flash,
+  # openrouter-*, anthropic-claude-*, openai-gpt-*, gemini-*. Keep this worker model distinct from
+  # PUCK_REVIEW_MODEL (gpt-6.1-terra); see ../model-configs/README.md.
   modelConfig:
     name: opencode-go-deepseek-v4-1-flash
