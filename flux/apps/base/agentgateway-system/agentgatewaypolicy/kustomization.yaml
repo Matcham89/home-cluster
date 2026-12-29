@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - a2a-ratelimit.yaml
   - haiku-spending.yaml
+  - opencode-go-resiliency.yaml
+  - openrouter-resiliency.yaml
   - sonnet-resiliency.yaml
   # frontend.tracing not yet implemented by controller (spec schema exists but rejected at admission)
   # Tracing is configured via AgentgatewayParameters OTEL env vars on the gateway pod instead
