@@ -1,0 +1,35 @@
+---
+# OpenCode Go passthrough route; the request's "model" field picks the model
+# (see ../backends/opencode-go-backends.yaml).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: opencode-go-route
+  namespace: agentgateway-system
+  labels:
+    app: opencode-go
+    provider: opencode-go
+spec:
+  parentRefs:
+    - name: ingress-gateway
+      namespace: ingress
+      sectionName: http
+    - name: ingress-gateway
+      namespace: ingress
+      sectionName: internal
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /opencode-go
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /
+      backendRefs:
+        - name: opencode-go-backend
+          namespace: agentgateway-system
+          group: agentgateway.dev
+          kind: AgentgatewayBackend

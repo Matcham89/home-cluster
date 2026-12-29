@@ -14,5 +14,6 @@ resources:
   - ./gemini-backends.yaml
   - ./openai-backends.yaml
   - ./openrouter-backends.yaml
+  - ./opencode-go-backends.yaml
   - ./hermes-backends.yaml
   - ./onyx-mcp.yaml
