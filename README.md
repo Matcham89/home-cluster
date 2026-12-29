@@ -57,5 +57,6 @@ Namespaces are templated via Kustomize Components:
 - **Edge Auth & Private Access**: Cloudflare Access (Google IdP), Cloudflare WARP (`192.168.1.0/24`), Cloudflare Tunnel (`cloudflared`)
 - **Terraform (`terraform/cloudflare/`)**: Manages Cloudflare Access, Tunnel, WARP route, DNS CNAMEs, and cert-manager DNS-01 token with off-cluster Cloudflare R2 state (`home-cluster-tfstate`)
 - **Utilities**: Metrics Server, External Services (EndpointSlices)
+- **Agents**: `puck-agent` runs on Agent Substrate and can be triggered from GitHub Issues labeled `puck`
 
 See [docs/cloudflare-zero-trust-and-secrets.md](docs/cloudflare-zero-trust-and-secrets.md) for the full Cloudflare Zero Trust, WARP, Vault, and 1Password architecture reference.
