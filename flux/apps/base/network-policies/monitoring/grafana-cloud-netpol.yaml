@@ -1,0 +1,60 @@
+---
+# NetworkPolicies for Grafana Cloud k8s-monitoring (Alloy, Fleet Management,
+# OTLP receiver, Beyla, kube-state-metrics, node-exporter, and SDK injector).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grafana-cloud-egress
+  namespace: monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: grafana-cloud
+  policyTypes:
+    - Egress
+  egress:
+    # DNS resolution
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: TCP
+        - port: 53
+          protocol: UDP
+    # Grafana Cloud Fleet Management & telemetry endpoints (HTTPS)
+    - ports:
+        - port: 443
+          protocol: TCP
+    # In-cluster ServiceMonitor / PodMonitor scraping across namespaces
+    - to:
+        - namespaceSelector: {}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: grafana-cloud-ingress
+  namespace: monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: grafana-cloud
+  policyTypes:
+    - Ingress
+  ingress:
+    # Allow OTLP gRPC/HTTP telemetry from any namespace (AgentGateway, Substrate, Artifact Keeper, etc.)
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - port: 4317
+          protocol: TCP
+        - port: 4318
+          protocol: TCP
+    # Allow Kubernetes API server to call the SDK injector admission webhook
+    - ports:
+        - port: 9443
+          protocol: TCP

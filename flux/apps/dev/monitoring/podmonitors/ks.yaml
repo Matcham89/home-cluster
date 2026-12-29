@@ -9,7 +9,7 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   dependsOn:
-    - name: kube-prometheus-stack
+    - name: grafana-cloud
   interval: 1h
   path: ./flux/apps/base/monitoring/kube-prometheus-stack/podmonitors
   sourceRef:

@@ -44,4 +44,4 @@ spec:
       - PerTemplateSnapshotLocation
       - GoldenEgressPolicy
     otel:
-      endpoint: http://otel-collector-collector-headless.monitoring.svc.cluster.local:4317
+      endpoint: http://grafana-cloud-otel-receiver.monitoring.svc.cluster.local:4317
