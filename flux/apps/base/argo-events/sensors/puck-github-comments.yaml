@@ -35,6 +35,13 @@ spec:
       eventName: home-cluster-ci
       filters:
         data:
+          # The EventSource/github subscription also delivers workflow_run and
+          # issues webhooks; gate on the event type in `data` so non-comment
+          # payloads are dropped cleanly instead of raising filter errors.
+          - path: body.X-GitHub-Event
+            type: string
+            value:
+              - "^issue_comment$"
           - path: body.action
             type: string
             value:
@@ -55,15 +62,25 @@ spec:
             type: string
             value:
               - '(?s)^/puck reply ([A-Za-z0-9-]{1,100}) ([A-Za-z0-9-]{1,100})(?:[[:space:]].*)?$'
-        exprs:
-          - expr: "issue_author == commenter"
-            fields:
-              - path: body.issue.user.login
-                name: issue_author
-              - path: body.comment.user.login
-                name: commenter
         script: |
-          return event.body.issue.pull_request == nil
+          local body = event.body
+          if body == nil or body.issue == nil or body.comment == nil then
+            return false
+          end
+          local issue = body.issue
+          local comment = body.comment
+          if issue.user == nil or comment.user == nil then
+            return false
+          end
+          if issue.pull_request ~= nil then
+            return false
+          end
+          local issue_author = issue.user.login
+          local commenter = comment.user.login
+          if issue_author == nil or commenter == nil then
+            return false
+          end
+          return issue_author ~= "" and issue_author == commenter
   triggers:
     - rateLimit:
         requestsPerUnit: 1
