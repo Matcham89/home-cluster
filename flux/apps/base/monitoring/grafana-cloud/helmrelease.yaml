@@ -30,11 +30,6 @@ spec:
   valuesFrom:
     - kind: Secret
       name: grafana-cloud-credentials
-      valuesKey: fleet_management_username
-      targetPath: collectorCommon.alloy.remoteConfig.auth.username
-      optional: false
-    - kind: Secret
-      name: grafana-cloud-credentials
       valuesKey: fleet_management_password
       targetPath: collectorCommon.alloy.remoteConfig.auth.password
       optional: false
@@ -48,6 +43,8 @@ spec:
           url: https://fleet-management-prod-012.grafana.net
           auth:
             type: basic
+            # Quoted string avoids Flux valuesFrom parsing numeric stack ID as float64 (1.983204e+06)
+            username: "1983204"
     collectors:
       alloy:
         presets:
