@@ -28,6 +28,13 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        # opencode.ai sits behind Cloudflare Browser Integrity Check, which
+        # rejects default Python-urllib User-Agent headers with HTTP 403 (1010).
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: User-Agent
+                value: opencode/1.0
       backendRefs:
         - name: opencode-go-backend
           namespace: agentgateway-system
