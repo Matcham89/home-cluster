@@ -11,7 +11,7 @@ spec:
   dependsOn:
     - name: grafana-cloud
   interval: 1h
-  path: ./flux/apps/base/monitoring/kube-prometheus-stack/podmonitors
+  path: ./flux/apps/base/monitoring/podmonitors
   sourceRef:
     kind: GitRepository
     name: flux-system
