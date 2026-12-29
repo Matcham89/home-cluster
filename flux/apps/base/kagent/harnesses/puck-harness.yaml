@@ -2,6 +2,9 @@
 # BYO Harness for puck-plugin running inside Agent Substrate (gVisor).
 # Zero LLM credentials live in kagent: both worker and independent reviewer
 # route exclusively through AgentGateway's internal listener (:8080).
+# The primary worker gateway URL and model are derived automatically from
+# AgentTemplate/puck-agent (`spec.modelConfig`), so changing the primary model
+# only requires updating that ModelConfig reference (or selecting it in kagent UI).
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata:
@@ -10,7 +13,7 @@ metadata:
 spec:
   byo: {}
   workload:
-    image: ghcr.io/matcham89/puck-kagent@sha256:df6693a1163e8e4a08177a34d761fad754e2088e210adcfeef4b8067dc24a89a
+    image: ghcr.io/matcham89/puck-kagent@sha256:5bb725d56cb75ddff4aae710da793dd0183cfa2c75ffd3e7c01450b5ac7a4fdd
     command:
       - /usr/bin/env
     args:
@@ -18,8 +21,6 @@ spec:
       - PUCK_ALLOWED_REPOS=Matcham89/*
       - PUCK_DEFAULT_REPO=Matcham89/home-cluster
       - PUCK_FLUX_REPO=Matcham89/home-cluster
-      - PUCK_GATEWAY_URL=http://ingress-gateway.ingress.svc.cluster.local:8080/anthropic/sonnet
-      - PUCK_GATEWAY_MODEL=claude-sonnet-5-6
       - PUCK_REVIEW_GATEWAY=http://ingress-gateway.ingress.svc.cluster.local:8080/openai/v1
       - PUCK_REVIEW_MODEL=gpt-6.1-terra
       - PUCK_REVIEW_REQUIRED=1
