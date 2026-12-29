@@ -1,0 +1,112 @@
+name: "CI Failure Capture"
+
+on:
+  workflow_run:
+    workflows:
+      - "Flux Validate"
+      - "Flate"
+      - "Terraform Cloudflare"
+      - "Docs"
+      - "Terraform Docs"
+    types:
+      - completed
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: ci-failure-capture-${{ github.event.workflow_run.name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  capture-failure:
+    name: Open or Update CI Failure Issue
+    runs-on: ubuntu-latest
+    # Capture failures on main and non-puck PR branches (puck's own GH-* branches
+    # are revised directly by Argo Events Sensor/puck-github-ci).
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      !startsWith(github.event.workflow_run.head_branch, 'GH-')
+    timeout-minutes: 5
+    steps:
+      - name: Capture failing logs and open/update puck issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          WF_NAME: ${{ github.event.workflow_run.name }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # Ensure ci-failure label exists
+          gh label create "ci-failure" \
+            --repo "$REPO" \
+            --color "D93F0B" \
+            --description "Automated CI failure capture" \
+            --force >/dev/null 2>&1 || true
+
+          # Detect associated PR (if failure happened on a PR branch)
+          PR_JSON="$(gh pr list --repo "$REPO" --head "$BRANCH" --state open --json number,title,url --limit 1)"
+          PR_NUM="$(printf '%s' "$PR_JSON" | jq -r '.[0].number // empty')"
+          PR_TITLE="$(printf '%s' "$PR_JSON" | jq -r '.[0].title // empty')"
+          PR_URL="$(printf '%s' "$PR_JSON" | jq -r '.[0].url // empty')"
+
+          # Fetch failed job names and tail of failed step logs
+          FAILED_JOBS="$(gh run view "$RUN_ID" --repo "$REPO" --json jobs \
+            --jq '[.jobs[] | select(.conclusion == "failure") | "- `\(.name)` (\(.url))"] | join("\n")')"
+          if [[ -z "$FAILED_JOBS" ]]; then
+            FAILED_JOBS="- (see workflow run: ${RUN_URL})"
+          fi
+
+          LOG_TAIL="$(gh run view "$RUN_ID" --repo "$REPO" --log-failed 2>/dev/null | tail -n 80 || true)"
+          if [[ -z "$LOG_TAIL" ]]; then
+            LOG_TAIL="(unable to retrieve failed step logs; inspect ${RUN_URL})"
+          fi
+
+          MARKER="<!-- ci-failure-key:${WF_NAME}:${BRANCH} -->"
+          if [[ -n "$PR_NUM" ]]; then
+            ISSUE_TITLE="ci(${WF_NAME}): failing check on PR #${PR_NUM} (${BRANCH})"
+            CONTEXT_LINE="- **Pull Request:** [#${PR_NUM} — ${PR_TITLE}](${PR_URL})"
+          else
+            ISSUE_TITLE="ci(${WF_NAME}): failing workflow on ${BRANCH}"
+            CONTEXT_LINE="- **Branch:** \`${BRANCH}\`"
+          fi
+
+          BODY_FILE="$(mktemp)"
+          cat > "$BODY_FILE" <<EOF
+          ${MARKER}
+          ## CI Failure Summary
+          - **Workflow:** \`${WF_NAME}\`
+          ${CONTEXT_LINE}
+          - **Commit:** \`${HEAD_SHA}\`
+          - **Run:** ${RUN_URL}
+
+          ## Failed Job(s)
+          ${FAILED_JOBS}
+
+          ## Failed Step Log Tail (last 80 lines)
+          \`\`\`text
+          ${LOG_TAIL}
+          \`\`\`
+
+          ## Expected Action
+          Investigate the root cause above and open a minimal, validated Draft PR that fixes the CI failure without weakening validation checks.
+          EOF
+
+          # Deduplicate against existing open ci-failure issues for the same workflow + branch
+          EXISTING_ISSUE="$(gh issue list --repo "$REPO" --state open --label "ci-failure" --json number,body --limit 50 \
+            --jq --arg marker "$MARKER" '[.[] | select(.body | contains($marker))][0].number // empty')"
+
+          if [[ -n "$EXISTING_ISSUE" ]]; then
+            gh issue comment "$EXISTING_ISSUE" --repo "$REPO" --body-file "$BODY_FILE"
+            echo "Updated existing CI failure issue #${EXISTING_ISSUE}"
+          else
+            NEW_URL="$(gh issue create --repo "$REPO" --title "$ISSUE_TITLE" --label "ci-failure" --label "puck" --body-file "$BODY_FILE")"
+            echo "Created CI failure issue: ${NEW_URL}"
+          fi
+          rm -f "$BODY_FILE"
