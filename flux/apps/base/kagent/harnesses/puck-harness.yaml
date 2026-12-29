@@ -24,6 +24,9 @@ spec:
       - PUCK_REVIEW_MODEL=gpt-6.1-terra
       - PUCK_REVIEW_REQUIRED=1
       - PUCK_GITHUB_HANDOFF=1
+      - GIT_CONFIG_COUNT=1
+      - GIT_CONFIG_KEY_0=http.https://github.com/.extraHeader
+      - GIT_CONFIG_VALUE_0=Authorization: Basic placeholder
       - /usr/local/bin/puck-byo
   substrate:
     workerPoolRef:
