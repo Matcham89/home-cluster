@@ -24,6 +24,7 @@ spec:
       - PUCK_REVIEW_MODEL=gpt-6.1-terra
       - PUCK_REVIEW_REQUIRED=1
       - PUCK_GITHUB_HANDOFF=1
+      - PUCK_EGRESS_GITCONFIG=1
       - /usr/local/bin/puck-byo
   substrate:
     workerPoolRef:
