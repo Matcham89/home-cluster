@@ -1,0 +1,120 @@
+---
+# Sensor forwarding issue-author /puck reply comments to the original Puck A2A
+# task. The comment body supplies the task routing IDs; Puck's adapter still
+# re-reads the issue and comment from GitHub and verifies ownership before
+# resuming any job.
+apiVersion: argoproj.io/v1alpha1
+kind: Sensor
+metadata:
+  name: puck-github-comments
+spec:
+  template:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 9731
+      runAsGroup: 9731
+      fsGroup: 9731
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
+  dependencies:
+    - name: github-issue-comment
+      eventSourceName: github
+      eventName: home-cluster-ci
+      filters:
+        data:
+          - path: body.action
+            type: string
+            value:
+              - "^created$"
+          - path: body.repository.full_name
+            type: string
+            value:
+              - "^Matcham89/home-cluster$"
+          - path: body.issue.user.type
+            type: string
+            value:
+              - "^User$"
+          - path: body.comment.user.type
+            type: string
+            value:
+              - "^User$"
+          - path: body.comment.body
+            type: string
+            value:
+              - '(?s)^/puck reply ([A-Za-z0-9-]{1,100}) ([A-Za-z0-9-]{1,100})(?:[[:space:]].*)?$'
+        exprs:
+          - expr: "issue_author == commenter"
+            fields:
+              - path: body.issue.user.login
+                name: issue_author
+              - path: body.comment.user.login
+                name: commenter
+        script: |
+          return event.body.issue.pull_request == nil
+  triggers:
+    - rateLimit:
+        requestsPerUnit: 1
+        unit: Minute
+      template:
+        name: invoke-puck-agent
+        http:
+          url: http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/puck-agent
+          method: POST
+          timeout: 300
+          headers:
+            Content-Type: application/json
+            A2A-Version: "1.0"
+          payload:
+            - src:
+                dependencyName: github-issue-comment
+                value: "2.0"
+              dest: jsonrpc
+            - src:
+                dependencyName: github-issue-comment
+                contextKey: id
+              dest: id
+            - src:
+                dependencyName: github-issue-comment
+                value: SendMessage
+              dest: method
+            - src:
+                dependencyName: github-issue-comment
+                value: ROLE_USER
+              dest: params.message.role
+            - src:
+                dependencyName: github-issue-comment
+                contextKey: id
+              dest: params.message.messageId
+            - src:
+                dependencyName: github-issue-comment
+                dataKey: body
+                useRawData: true
+              dest: params.message.parts.0.data
+            - src:
+                dependencyName: github-issue-comment
+                dataKey: body.comment.id
+                useRawData: true
+              dest: params.message.parts.0.data.puck_followup.comment_id
+            - src:
+                dependencyName: github-issue-comment
+                dataKey: body.comment.body
+                dataTemplate: '{{ regexReplaceAll "(?s)^/puck reply ([A-Za-z0-9-]{1,100}) ([A-Za-z0-9-]{1,100})(?:[[:space:]].*)?$" .Input.body.comment.body "${1}" }}'
+              dest: params.message.contextId
+            - src:
+                dependencyName: github-issue-comment
+                dataKey: body.comment.body
+                dataTemplate: '{{ regexReplaceAll "(?s)^/puck reply ([A-Za-z0-9-]{1,100}) ([A-Za-z0-9-]{1,100})(?:[[:space:]].*)?$" .Input.body.comment.body "${2}" }}'
+              dest: params.message.taskId

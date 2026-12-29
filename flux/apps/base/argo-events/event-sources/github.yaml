@@ -1,5 +1,6 @@
 ---
-# GitHub webhook EventSource receiving workflow_run events from Matcham89/home-cluster.
+# GitHub webhook EventSource receiving workflow_run, issues, and issue_comment
+# events from Matcham89/home-cluster.
 # apiToken is intentionally omitted so Argo Events validates X-Hub-Signature-256
 # natively using webhookSecret without attempting to auto-register webhooks via API.
 apiVersion: argoproj.io/v1alpha1
@@ -42,6 +43,7 @@ spec:
       events:
         - workflow_run
         - issues
+        - issue_comment
       webhookSecret:
         name: github-webhook-secret
         key: secret
