@@ -25,3 +25,5 @@ spec:
           secretKeyRef:
             name: puck-github-token
             key: token
+    # Read-only schema downloads for kubeconform during `puck submit`
+    - origin: https://raw.githubusercontent.com
