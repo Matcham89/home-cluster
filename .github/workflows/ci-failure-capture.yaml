@@ -5,7 +5,7 @@ on:
     workflows:
       - "Flux Validate"
       - "Flate"
-      - "Terraform Cloudflare"
+      - "Terraform (Cloudflare)"
       - "Docs"
       - "Terraform Docs"
     types:
@@ -100,7 +100,7 @@ jobs:
 
           # Deduplicate against existing open ci-failure issues for the same workflow + branch
           EXISTING_ISSUE="$(gh issue list --repo "$REPO" --state open --label "ci-failure" --json number,body --limit 50 \
-            --jq --arg marker "$MARKER" '[.[] | select(.body | contains($marker))][0].number // empty')"
+            | jq -r --arg marker "$MARKER" '[.[] | select(.body | contains($marker))][0].number // empty')"
 
           if [[ -n "$EXISTING_ISSUE" ]]; then
             gh issue comment "$EXISTING_ISSUE" --repo "$REPO" --body-file "$BODY_FILE"
