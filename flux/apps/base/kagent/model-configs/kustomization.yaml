@@ -7,3 +7,4 @@ resources:
   - ./openai.yaml
   - ./gemini.yaml
   - ./openrouter.yaml
+  - ./opencode-go.yaml

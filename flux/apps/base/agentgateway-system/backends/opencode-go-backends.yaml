@@ -1,0 +1,33 @@
+---
+# OpenCode Go (https://opencode.ai) — passthrough, same pattern as
+# ./openrouter-backends.yaml: generic `openai` type with a host override and no
+# `model`, so the caller's "model" field is forwarded unchanged.
+# Auth is gateway-side only via ../secrets/opencode-go-secret.yaml.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: opencode-go-backend
+  namespace: agentgateway-system
+  labels:
+    app: opencode-go
+    provider: opencode-go
+spec:
+  policies:
+    ai:
+      routes:
+        /v1/chat/completions: Completions
+        /v1/models: Models
+        "*": Detect
+  ai:
+    groups:
+      - providers:
+          - name: opencode-go
+            host: opencode.ai
+            port: 443
+            path: /inference/go/openai/v1/chat/completions
+            openai: {}
+            policies:
+              auth:
+                secretRef:
+                  name: opencode-go-secret
+              tls: {}

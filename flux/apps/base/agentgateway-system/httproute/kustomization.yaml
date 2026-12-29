@@ -13,5 +13,6 @@ resources:
   - ./gemini-routes.yaml
   - ./openai-routes.yaml
   - ./openrouter-routes.yaml
+  - ./opencode-go-routes.yaml
   - ./hermes-routes.yaml
   - ./onyx-mcp.yaml
