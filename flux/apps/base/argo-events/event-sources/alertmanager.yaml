@@ -1,6 +1,6 @@
 ---
-# Webhook EventSource receiving firing alerts from Alertmanager
-# (covers both Prometheus cluster alerts and Flux deployment failure alerts).
+# Bearer-authenticated webhook EventSource receiving firing alerts from
+# Grafana Cloud Alerting at https://events.kubegit.com/grafana.
 apiVersion: argoproj.io/v1alpha1
 kind: EventSource
 metadata:
@@ -35,5 +35,8 @@ spec:
   webhook:
     alerts:
       port: "12000"
-      endpoint: /alerts
+      endpoint: /grafana
       method: POST
+      authSecret:
+        name: grafana-webhook-secret
+        key: token
