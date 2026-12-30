@@ -4,6 +4,19 @@ The observable stack for the `home-cluster` is **Grafana Cloud** (stack slug `ku
 in-cluster Prometheus/Loki/Grafana. Everything in this directory is Grafana Cloud configuration kept
 as code so it is PR-reviewed and secret-free; nothing here is reconciled by Flux.
 
+## Quick Links
+
+- [Home Cluster Dashboards Folder](https://kubegit.grafana.net/dashboards/f/home-cluster) — every dashboard
+  listed under [Dashboards](#dashboards-home-cluster-folder) below.
+- [Puck, KAgent & Agent Substrate Dashboard](https://kubegit.grafana.net/d/hc-puck-substrate/puck-kagent-and-agent-substrate)
+  — Puck agent runs, KAgent controller/worker activity and Substrate ATE pod lifecycle.
+- [Built-in Kubernetes Monitoring](https://kubegit.grafana.net/a/grafana-k8s-app) — the Grafana Kubernetes
+  Monitoring app on `kubegit.grafana.net`.
+- [Alert Rules](https://kubegit.grafana.net/alerting/list) — the active alert rules in the `Home Cluster`
+  folder.
+- [Fleet Management](https://kubegit.grafana.net/a/grafana-collector-app) — Alloy collectors and the Fleet
+  pipelines they pull from Grafana Cloud.
+
 ## Collector deployment
 
 `flux/apps/base/monitoring/grafana-cloud/` deploys the [`grafana/k8s-monitoring`](https://github.com/grafana/k8s-monitoring-helm)
