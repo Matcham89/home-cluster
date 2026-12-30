@@ -69,6 +69,8 @@ spec:
       - GoldenEgressPolicy
     otel:
       endpoint: http://grafana-cloud-otel-receiver.monitoring.svc.cluster.local:4317
+    rustfs:
+      storageSize: 10Gi
   postRenderers:
     - kustomize:
         patches:
