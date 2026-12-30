@@ -34,6 +34,9 @@ spec:
               auth:
                 secretRef:
                   name: google-secret
+                location:
+                  header:
+                    name: x-goog-api-key
           - name: claude-haiku
             anthropic:
               model: "claude-haiku-5-5"
@@ -85,3 +88,6 @@ spec:
               auth:
                 secretRef:
                   name: google-secret
+                location:
+                  header:
+                    name: x-goog-api-key
