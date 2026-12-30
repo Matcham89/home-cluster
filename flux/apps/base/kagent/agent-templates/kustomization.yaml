@@ -8,5 +8,6 @@ resources:
   - ./codex-agent.yaml
   - ./kagent-agent.yaml
   - ./puck-agent.yaml
+  - ./puck-planner.yaml
   - ./renovate-reviewer.yaml
   - ./renovate-merger.yaml

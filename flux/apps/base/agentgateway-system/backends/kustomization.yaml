@@ -17,3 +17,4 @@ resources:
   - ./opencode-go-backends.yaml
   - ./hermes-backends.yaml
   - ./onyx-mcp.yaml
+  - ./github-mcp.yaml
