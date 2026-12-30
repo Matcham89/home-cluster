@@ -1,0 +1,30 @@
+---
+# AgentGateway MCP backend for GitHub's official remote MCP server.
+# AgentGateway injects the Bearer token from Secret/github-mcp-token and
+# terminates TLS to api.githubcopilot.com so kagent holds zero GitHub tokens.
+# Toolset scope is locked to `issues` on HTTPRoute/github-mcp-route.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: github-mcp-backend
+  namespace: agentgateway-system
+spec:
+  mcp:
+    targets:
+      - name: github-mcp
+        static:
+          host: api.githubcopilot.com
+          port: 443
+          path: /mcp/
+          protocol: StreamableHTTP
+          policies:
+            tls: {}
+            auth:
+              credentials:
+                - location:
+                    header:
+                      name: Authorization
+                      prefix: "Bearer "
+                  secretRef:
+                    name: github-mcp-token
+                    key: GITHUB_TOKEN

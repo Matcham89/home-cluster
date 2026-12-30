@@ -1,0 +1,16 @@
+---
+# GitHub Issues MCP Server consumed by kagent strictly through AgentGateway.
+# AgentGateway handles Bearer token injection and restricts the remote server
+# to the `issues` toolset — kagent holds zero GitHub credentials.
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: github-mcp
+  namespace: kagent
+spec:
+  description: GitHub Issues MCP via AgentGateway (issues toolset only)
+  protocol: STREAMABLE_HTTP
+  sseReadTimeout: 5m0s
+  terminateOnClose: true
+  timeout: 30s
+  url: http://ingress-gateway.ingress.svc.cluster.local:8080/mcp/github

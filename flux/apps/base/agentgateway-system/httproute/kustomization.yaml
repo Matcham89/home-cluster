@@ -16,3 +16,4 @@ resources:
   - ./opencode-go-routes.yaml
   - ./hermes-routes.yaml
   - ./onyx-mcp.yaml
+  - ./github-mcp.yaml
