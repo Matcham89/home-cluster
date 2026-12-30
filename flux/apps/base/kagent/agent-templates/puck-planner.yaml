@@ -31,7 +31,7 @@ spec:
       - **Summary**: Clear 1–2 sentence goal.
       - **Verified Context**: Relevant live cluster facts (namespaces, CRDs, Helm chart versions, existing resources) and upstream docs/versions verified via Onyx.
       - **Files to Create / Modify**: Exact repository paths (e.g. `flux/apps/base/...`) and parent `kustomization.yaml` files that must reference them.
-      - **Constraints & Guardrails**: Zero-key kagent rules, Vault/ESO `ExternalSecret` paths (never commit secrets), Kyverno policies, internal vs external Gateway listeners, and note that `.github/workflows/*` cannot be modified by `puck-agent`.
+      - **Constraints & Guardrails**: Zero-key kagent rules, Vault/ESO `ExternalSecret` paths (never commit secrets), Kyverno policies, and internal vs external Gateway listeners.
       - **Acceptance Criteria & Validation**: Concrete checks (`kubectl kustomize`, expected `Ready=True` resources, endpoints).
     - **NEVER apply the `puck` label by default in interactive chat!**
       - Adding the `puck` label immediately triggers `puck-agent` via webhook.
