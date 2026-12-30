@@ -37,6 +37,12 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        # Strip incoming kagent actor JWT so Google only sees x-goog-api-key
+        # injected by AgentgatewayBackend (otherwise Google rejects the JWT as 401).
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - Authorization
       backendRefs:
         - name: gemini-flash-backend
           namespace: agentgateway-system
@@ -75,6 +81,12 @@ spec:
             path:
               type: ReplacePrefixMatch
               replacePrefixMatch: /
+        # Strip incoming kagent actor JWT so Google only sees x-goog-api-key
+        # injected by AgentgatewayBackend (otherwise Google rejects the JWT as 401).
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - Authorization
       backendRefs:
         - name: gemini-pro-backend
           namespace: agentgateway-system
