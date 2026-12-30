@@ -1,6 +1,9 @@
 ---
-# Sensor forwarding firing Alertmanager alerts (Prometheus + Flux failures)
-# to puck-agent over kagent v1.1 A2A JSON-RPC 2.0 (SendMessage).
+# Sensor forwarding firing Grafana Cloud alerts to puck-planner over kagent v1.1
+# A2A JSON-RPC 2.0 (SendMessage). puck-planner triages live cluster state + Onyx RAG,
+# deduplicates open GitHub issues, and automatically creates a Puck-ready issue with
+# labels ["bug", "puck"] (no manual approval gate), which triggers puck-github-issues
+# -> puck-agent -> Draft PR ("Closes #<num>").
 apiVersion: argoproj.io/v1alpha1
 kind: Sensor
 metadata:
@@ -42,9 +45,9 @@ spec:
         requestsPerUnit: 1
         unit: Minute
       template:
-        name: invoke-puck-agent
+        name: invoke-puck-planner
         http:
-          url: http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/puck-agent
+          url: http://kagent-controller.kagent.svc.cluster.local:8083/agents/kagent/puck-planner
           method: POST
           timeout: 300
           headers:
@@ -73,5 +76,7 @@ spec:
               dest: params.message.messageId
             - src:
                 dependencyName: alertmanager-firing
-                dataKey: body
-              dest: params.message.parts.0.data
+                dataTemplate: |-
+                  AUTOMATED_ALERT_TRIAGE: A firing Grafana Cloud alert webhook was received. Deduplicate against open issues in Matcham89/home-cluster, verify live cluster state and Onyx RAG, and if a real GitOps/config fix is needed, immediately create a Puck-ready GitHub issue with labels ["bug", "puck"] (no human confirmation required). Alert payload:
+                  {{ toJson .Input.body }}
+              dest: params.message.parts.0.text

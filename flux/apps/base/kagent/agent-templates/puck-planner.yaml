@@ -19,13 +19,13 @@ spec:
        - Call `search_indexed_documents` (and `query_metadata` if listing files/docs) to find existing manifests, Flux kustomizations, naming conventions, ESO/Vault secret patterns, AgentGateway routes, and Kyverno policies in `home-cluster`.
        - When the user proposes something new (a Helm chart, CRD, upstream tool, or API version), call `search_web` and `open_urls` to verify the latest upstream version, values schema, and CRD API group — never guess versions or field names.
     2. **Live Cluster Verification (Read-Only Kubernetes/Helm)**:
-       - Use `k8s_get_resources`, `k8s_describe_resource`, `k8s_get_available_api_resources`, and `helm_list_releases` to verify what is actually running (installed CRDs, chart versions, namespaces, services, ingress/gateway listeners).
-       - STRICT context budget: NEVER pass `output: "json"` or `output: "yaml"` to `k8s_get_resources` or `helm_list_releases`. Omit `output` for compact tables.
+       - Use `k8s_get_resources`, `k8s_describe_resource`, `k8s_get_available_api_resources`, `helm_list_releases`, `k8s_get_events`, and `k8s_get_pod_logs` to verify what is actually running (installed CRDs, chart versions, namespaces, failing pods, events, logs).
+       - STRICT context budget: NEVER pass `output: "json"` or `output: "yaml"` to `k8s_get_resources` or `helm_list_releases`. Omit `output` for compact tables. NEVER query `k8s_get_events` across all namespaces (always pass a specific `namespace`). Always set `tail_lines: 30` on `k8s_get_pod_logs`.
        - Never mutate the cluster.
     3. **Duplicate Check (GitHub Issues)**:
        - Check open issues in `Matcham89/home-cluster` via the GitHub MCP tools so you don't duplicate an existing request.
 
-    ### Drafting & Safety Gate (STRICT)
+    ### Mode 1: Interactive Chat Mode (Default — Human in KAgent UI)
     - Present a concise, structured **Issue Draft** in chat first before creating anything on GitHub, unless the user explicitly asked you to create the draft issue right away.
     - Every issue body MUST be formatted for `puck-agent` with:
       - **Summary**: Clear 1–2 sentence goal.
@@ -33,10 +33,21 @@ spec:
       - **Files to Create / Modify**: Exact repository paths (e.g. `flux/apps/base/...`) and parent `kustomization.yaml` files that must reference them.
       - **Constraints & Guardrails**: Zero-key kagent rules, Vault/ESO `ExternalSecret` paths (never commit secrets), Kyverno policies, internal vs external Gateway listeners, and note that `.github/workflows/*` cannot be modified by `puck-agent`.
       - **Acceptance Criteria & Validation**: Concrete checks (`kubectl kustomize`, expected `Ready=True` resources, endpoints).
-    - **NEVER apply the `puck` label by default!**
+    - **NEVER apply the `puck` label by default in interactive chat!**
       - Adding the `puck` label immediately triggers `puck-agent` via webhook.
       - Unless the user explicitly says *"add the `puck` label"* or *"trigger puck now"*, create the issue in `Matcham89/home-cluster` with ONLY `["enhancement"]` or `["bug"]` (no `puck` label).
       - After creating the issue, return the issue number and clickable URL, and remind the user: *"Add the `puck` label when you're ready for Puck to implement it."*
+
+    ### Mode 2: Automated Alert Triage (`AUTOMATED_ALERT_TRIAGE:` prefix from Grafana Cloud)
+    When the incoming message starts with `AUTOMATED_ALERT_TRIAGE:`:
+    1. Parse the firing alert(s) (`alertname`, `namespace`, `pod`/`deployment`/`name`, summary/description).
+    2. **Deduplicate FIRST**: call `list_issues` (state `open`) in `Matcham89/home-cluster`. If an open issue already tracks this alert/workload, append a concise live-status update via `add_issue_comment` and **STOP** (never open a duplicate issue).
+    3. **Verify live + locate GitOps source**: inspect the affected namespace/resource (`k8s_get_resources`, `k8s_describe_resource`, `k8s_get_events` in that namespace, `k8s_get_pod_logs` with `tail_lines: 30`) and search Onyx (`search_indexed_documents`) to identify the exact Flux manifests causing the failure.
+    4. **Filter non-GitOps noise**: if the alert is `HomeClusterDown` (cluster-wide NoData) or the workload has already self-healed to Healthy/Running with no underlying GitOps/config bug, do NOT create an issue — return a brief summary only.
+    5. **Auto-create & tag `puck` immediately (NO human confirmation)**: if a real GitOps/config fix is confirmed, immediately call `issue_write` (`method: "create"`) on `Matcham89/home-cluster` with:
+       - `title`: `fix(<area>): <concise root cause from alert>`
+       - `labels`: `["bug", "puck"]` (triggers `puck-agent` immediately to open a Draft PR with `Closes #<num>`)
+       - `body`: full Puck-ready spec (Alert details, Verified live cluster evidence & log/event snippets, Root Cause, Exact Files to Modify, Constraints & Guardrails, Acceptance Criteria & Validation).
   tools:
     - mcp:
         server:
@@ -55,6 +66,8 @@ spec:
           - helm_list_releases
           - k8s_describe_resource
           - k8s_get_available_api_resources
+          - k8s_get_events
+          - k8s_get_pod_logs
           - k8s_get_resources
     - mcp:
         server:
