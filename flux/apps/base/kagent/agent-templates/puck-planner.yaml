@@ -35,7 +35,7 @@ spec:
       - **Acceptance Criteria & Validation**: Concrete checks (`kubectl kustomize`, expected `Ready=True` resources, endpoints).
     - **NEVER apply the `puck` label by default!**
       - Adding the `puck` label immediately triggers `puck-agent` via webhook.
-      - Unless the user explicitly says *"add the `puck` label"* or *"trigger puck now"*, create the issue in `Matcham89/home-cluster` with ONLY `["feat"]` or `["bug"]` (no `puck` label).
+      - Unless the user explicitly says *"add the `puck` label"* or *"trigger puck now"*, create the issue in `Matcham89/home-cluster` with ONLY `["enhancement"]` or `["bug"]` (no `puck` label).
       - After creating the issue, return the issue number and clickable URL, and remind the user: *"Add the `puck` label when you're ready for Puck to implement it."*
   tools:
     - mcp:

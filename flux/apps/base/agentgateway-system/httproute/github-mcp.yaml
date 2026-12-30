@@ -29,6 +29,11 @@ spec:
             set:
               - name: X-MCP-Toolsets
                 value: issues
+              # Disable GitHub MCP Apps interactive UI form deferral so headless
+              # kagent callers execute issue_write directly instead of stalling
+              # on an unrendered form widget.
+              - name: X-MCP-Features
+                value: mcp_apps_disable_form_deferral
       timeouts:
         request: "0s"
         backendRequest: "0s"
