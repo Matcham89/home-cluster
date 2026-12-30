@@ -1,0 +1,12 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: renovate-merger
+  namespace: kagent
+spec:
+  harnessRef:
+    name: kagent-harness
+  template:
+    ref:
+      name: renovate-merger

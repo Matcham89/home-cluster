@@ -9,3 +9,5 @@ resources:
   - ./kagent-agent.yaml
   - ./puck-egress.yaml
   - ./puck-agent.yaml
+  - ./renovate-reviewer.yaml
+  - ./renovate-merger.yaml
