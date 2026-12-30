@@ -13,3 +13,4 @@ resources:
   - ./eventbus/ks.yaml
   - ./event-sources/ks.yaml
   - ./sensors/ks.yaml
+  - ./limit-ranges/ks.yaml
