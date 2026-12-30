@@ -9,14 +9,14 @@ metadata:
   name: gemini-3-8-flash
   namespace: kagent
 spec:
-  provider: Gemini
+  provider: OpenAI
   model: gemini-3.8-flash
   stream: true
   actorJwt:
     audiences:
       - agentgateway
-  gemini:
-    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/flash
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/flash/v1
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
@@ -24,11 +24,11 @@ metadata:
   name: gemini-3-1-pro
   namespace: kagent
 spec:
-  provider: Gemini
+  provider: OpenAI
   model: gemini-3.1-pro-preview
   stream: true
   actorJwt:
     audiences:
       - agentgateway
-  gemini:
-    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/pro
+  openAI:
+    baseUrl: http://ingress-gateway.ingress.svc.cluster.local:8080/gemini/pro/v1
