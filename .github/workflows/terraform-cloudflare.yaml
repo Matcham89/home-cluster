@@ -49,7 +49,7 @@ jobs:
           persist-credentials: false
 
       - name: Authenticate to Google Cloud (WIF)
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/77190210274/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: github-terraform@kubegit-home-cluster.iam.gserviceaccount.com
@@ -146,7 +146,7 @@ jobs:
           persist-credentials: false
 
       - name: Authenticate to Google Cloud (WIF)
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/77190210274/locations/global/workloadIdentityPools/github-actions/providers/github
           service_account: github-terraform@kubegit-home-cluster.iam.gserviceaccount.com
